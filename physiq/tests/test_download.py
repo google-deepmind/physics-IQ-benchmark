@@ -13,23 +13,7 @@
 # limitations under the License.
 # ==============================================================================
 
-import pytest
-
 import download_physics_iq_data as dl
-
-
-def test_download_fps_for_keeps_only_pre_computed_values():
-    assert dl.download_fps_for([30]) == [30]
-    assert dl.download_fps_for([12]) == [30]
-    assert dl.download_fps_for([8, 12]) == [8, 30]
-    assert dl.download_fps_for([8, 16, 24, 30]) == [8, 16, 24, 30]
-
-
-def test_download_fps_for_rejects_out_of_range_fps():
-    with pytest.raises(AssertionError, match="FPS must be in"):
-        dl.download_fps_for([0])
-    with pytest.raises(AssertionError, match="FPS must be in"):
-        dl.download_fps_for([31])
 
 
 def test_fps_without_pre_computed_copy_is_never_synced(monkeypatch, tmp_path):
@@ -52,7 +36,7 @@ def test_fps_without_pre_computed_copy_is_never_synced(monkeypatch, tmp_path):
     for path in synced:
         segment = path.rsplit("/", 1)[-1]
         if segment.endswith("FPS"):
-            assert int(segment.removesuffix("FPS")) in dl.PRE_COMPUTED_FPS, path
+            assert segment == "30FPS", path
     assert set(downsampled) == {12}
 
 

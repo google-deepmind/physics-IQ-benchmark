@@ -22,8 +22,6 @@ from physiq.fps_changer import change_video_fps
 
 multiprocessing.set_start_method("spawn", force=True)
 
-# FPS values that the public bucket holds a pre-computed copy of. Any other
-# requested FPS is downsampled locally from the 30 FPS videos.
 PRE_COMPUTED_FPS = (8, 16, 24, 30)
 
 
@@ -47,23 +45,6 @@ def download_directory(remote_path: str, local_path: str):
         raise
 
 
-def download_fps_for(fps: list[int] | tuple[int, ...]) -> list[int]:
-    """The FPS values to sync from the bucket.
-
-    Always includes 30 FPS, which is what a locally downsampled FPS is derived
-    from, plus every requested FPS the bucket holds a pre-computed copy of.
-
-    Args:
-      fps: Desired FPS as an integer in [1, 30].
-
-    Returns:
-      Sorted FPS values that exist in the bucket.
-    """
-    for f in fps:
-        assert 1 <= f <= 30, f"FPS must be in [1, 30], got {f}"
-    return sorted({30, *(f for f in fps if f in PRE_COMPUTED_FPS)})
-
-
 def download_physics_iq_data(
     fps: list[int] | tuple[int,], base_dir: str, verified: bool = True
 ):
@@ -75,11 +56,14 @@ def download_physics_iq_data(
         locally from the 30 FPS data.
     """
 
-    # Always download 30FPS data, plus every other requested FPS the bucket
-    # holds pre-computed. A requested FPS without a pre-computed copy is
-    # downsampled locally from 30 FPS below, so it is never synced: the bucket
-    # has no such prefix and `gcloud storage rsync` would fail on it.
-    download_fps = download_fps_for(fps)
+    # Always download 30FPS data
+    download_fps = [30]
+    # Additionally download pre-computed non-30 FPS data if available
+    for f in fps:
+        assert 1 <= f <= 30, f"FPS must be in [1, 30], got {f}"
+        if f not in PRE_COMPUTED_FPS or f in download_fps:
+            continue
+        download_fps.append(f)
 
     if not verified:
         local_base_dir = os.path.join(base_dir, "physics-IQ-benchmark")
