@@ -22,6 +22,8 @@ from physiq.fps_changer import change_video_fps
 
 multiprocessing.set_start_method("spawn", force=True)
 
+PRE_COMPUTED_FPS = (8, 16, 24, 30)
+
 
 def download_directory(remote_path: str, local_path: str):
     """Sync a remote directory with a local directory using gcloud storage rsync.
@@ -59,7 +61,7 @@ def download_physics_iq_data(
     # Additionally download pre-computed non-30 FPS data if available
     for f in fps:
         assert 1 <= f <= 30, f"FPS must be in [1, 30], got {f}"
-        if f in download_fps:
+        if f not in PRE_COMPUTED_FPS or f in download_fps:
             continue
         download_fps.append(f)
 
@@ -99,7 +101,7 @@ def download_physics_iq_data(
     # pixels; run_physics_iq.py::ensure_binary_mask_structure will regenerate
     # proper binary masks from the downsampled real videos at benchmark time.
     for f in fps:
-        if f not in (8, 16, 24, 30):
+        if f not in PRE_COMPUTED_FPS:
             print(f"Downsampling 30 FPS videos to {f} FPS locally...")
             for directory, subdirs in directories.items():
                 if subdirs is None or directory == "video-masks/real":
