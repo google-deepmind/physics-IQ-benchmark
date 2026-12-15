@@ -490,7 +490,9 @@ We also accept single run results, but we do recommend using 4 runs.
 
 Once you have your generated videos, scores, and metadata ready, you can submit them to the Physics-IQ Verified benchmark for hosting and leaderboard consideration.
 
-You can host your results publicly on Hugging Face or another service and share the link in a leaderboard pull request. For a private upload to the benchmark, use the [Physics-IQ Verified submission portal](https://submit-phys-iq-ver.anates.ai/).
+We prefer submissions that make all requested files publicly available on Hugging Face, including generated videos, the (upsampled) prompt CSV, the completed submission card, and any other required files. Include the Hugging Face dataset link in your leaderboard pull request.
+
+If you can’t share your submission files publicly, request private upload access through the [Physics-IQ Verified submission portal](https://submit-phys-iq-ver.anates.ai/).
 
 #### Request private upload access
 
