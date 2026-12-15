@@ -38,6 +38,8 @@ The best possible score on Physics-IQ is 100.0%, this score would be achieved by
 ### Physics-IQ Verified Leaderboard
 If you test your model on Physics-IQ Verified and would like your score/paper/model to be featured here in this table, feel free to open a pull request that adds a row to the table and we'll be happy to include it!
 
+To upload your generated videos privately, request access through the [Physics-IQ Verified submission portal](https://submit-phys-iq-ver.anates.ai/). See [Submit Your Results](#h-submit-your-results) for the upload workflow.
+
 The leaderboard is also hosted at: [physics-iq-verified.anates.ai](https://physics-iq-verified.anates.ai)
 
 Note: the test data must under no circumstances be used to improve a submission score - not for BoN selection, and not by a prompt rewriter. E.g., we've seen frontier models independently download the test data when asked to optimize prompts. If using a frontier LLM prompt rewriter, disable internet access and make sure it doesn't have or gain access to the test data.
@@ -488,11 +490,18 @@ We also accept single run results, but we do recommend using 4 runs.
 
 Once you have your generated videos, scores, and metadata ready, you can submit them to the Physics-IQ Verified benchmark for hosting and leaderboard consideration.
 
-You can upload them to Huggingface or another website publicly or upload them privately solely to keep the benchmark consistent.
+We prefer submissions that make all requested files publicly available on Hugging Face, including generated videos, the (upsampled) prompt CSV, the completed submission card, and any other required files. Include the Hugging Face dataset link in your leaderboard pull request.
 
-Please get in touch for both via GitHub Issues and/or Pull Requests.
+If you can’t share your submission files publicly, request private upload access through the [Physics-IQ Verified submission portal](https://submit-phys-iq-ver.anates.ai/).
 
+#### Request private upload access
 
+1. Open the portal and click the sphere. If your email address is already approved, use **Sign in**.
+2. New submitters should select **Request upload access**, enter their email address and a brief reason for the request, and confirm their address using the link in the verification email.
+3. After the benchmark team approves your request, sign in with the approved email address. Enter your organization, models and run counts, then select **Generate Upload Access**.
+4. Use the submission ID and temporary credentials from the portal email to upload your files with the command below.
+
+Private upload access requires approval so each submission can be uploaded to its own isolated destination.
 
 #### Preparing your submission
 
@@ -525,9 +534,9 @@ uv run physiq/submit_verified.py \
 ```
 
 
-### What you receive from us
+#### What the portal sends you
 
-For each model you are submitting, we will send you a block like this:
+For each model configuration, the portal emails one submission ID and one set of AWS credentials for all its run folders. The credentials are valid for **36 hours** from issuance.
 
 
 
@@ -541,11 +550,7 @@ export AWS_SESSION_TOKEN=...
 Expires: 2026-06-30T18:00:00+00:00
 ```
 
-Each block is a **separate, isolated token** scoped exclusively to that one run's S3 prefix. It expires automatically. No user can use tokens to read or overwrite another run's data.
-
-run_id consists is built following `<org>__<descriptive-id>__<YYYY-MM-DD>` using only lowercase, digits, hyphens, and dots.
-Please provide organization and a descriptive-id directly to us when you get in touch with us.
-We will generate a run_id for you.
+Each credential set is scoped to its own submission's S3 prefix. Use the ID issued by the portal in `--run`. It follows the format `<org>__<descriptive-id>__<YYYY-MM-DD>`.
 
 #### Uploading directly to S3
 
@@ -562,7 +567,7 @@ uv sync --extra submission
 
 > **Disclaimer**: Physics-IQ Verified is an independent third-party benchmark that is not endorsed or verified by Google DeepMind. Google DeepMind disclaims all responsibility, warranties (express or implied), and liability arising from the access, performance, accuracy, compliance, or use of Physics-IQ Verified. Google DeepMind does not assume any legal responsibility for the code, datasets, evaluation criteria, or results produced by this benchmark.
 
-Paste the credentials we sent to you using exports and then run the upload script **in the same shell**. For example, as given below:
+Export the credentials from the portal email and run the upload script **in the same shell**:
 
 ```bash
 export AWS_ACCESS_KEY_ID=...
