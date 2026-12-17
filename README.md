@@ -448,6 +448,8 @@ uv run physiq/run_physics_iq.py \
 - `--descriptions_file`: path to the descriptions CSV used for the benchmark.
 - `--benchmark_base_folder`: parent folder containing `physics-IQ-benchmark-verified`.
 
+If evaluation is interrupted, rerun the same command with the same output directory. The evaluator reuses verified videos and masks, recomputes an unfinished run’s metrics, and regenerates its reports. Keep the hidden `.verified` directories alongside the cached files.
+
 The evaluator writes one result CSV and one metrics JSON per input folder, using the input folder name as the file stem:
 
 ```plaintext
