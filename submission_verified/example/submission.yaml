@@ -15,6 +15,12 @@ public_info:
   prompt_upsampling: false
   prompt_upsampling_method: null
   prompt_upsampling_source: null
+  agent_use: false
+  agent_use_method: null
+  agent_use_source: null
+  image_upsampling: false
+  image_upsampling_method: null
+  image_upsampling_source: null
   descriptions: "op"
   templater: null
   availability: "api"
