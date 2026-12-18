@@ -40,6 +40,10 @@ public_info:
   bon_sampling_source: null
 
   # Whether the model or pipeline applied prompt upsampling / rewriting before generation
+  # When true, put the exact final prompt supplied to the video generation model for each video
+  # in the description column of descriptions.csv, including any instructions added during rewriting.
+  # Exact OP or BPP matches after normalization block upload. Similarity from 90% to below 100%
+  # triggers a warning for up to 5% of submitted scenarios. Above 5%, the upload is rejected.
   prompt_upsampling: false
 
   # Tool or model used for prompt upsampling | null if not applicable
@@ -49,6 +53,24 @@ public_info:
   # Link to paper or tool used for prompt upsampling | null if not applicable
   # e.g. "https://arxiv.org/abs/..."
   prompt_upsampling_source: null
+
+  # Set true if an agent iteratively adapts parts of the video generation system (e.g. refining prompts or images).
+  # For selection among independent candidates alone, use bon_sampling and leave this false.
+  agent_use: false
+  # When true, describe what the agent changed across iterations and what guided those changes.
+  agent_use_method: null
+  # Optional link to the agent's paper, implementation, or documentation.
+  agent_use_source: null
+
+  # Set true if you enhanced or edited the starting frame beyond the model's required input preparation.
+  # Resizing to the model's required input dimensions alone leaves this false.
+  # If an agent iteratively edits the starting frame, set both agent_use and image_upsampling to true,
+  # even if the resolution stays the same.
+  image_upsampling: false
+  # When true, describe the transformation and any tool or model used.
+  image_upsampling_method: null
+  # Optional link to the image processing method's paper, implementation, or documentation.
+  image_upsampling_source: null
 
   # Which prompt variant was used for generation
   # op  = original prompts (descriptions_original.csv, unmodified)

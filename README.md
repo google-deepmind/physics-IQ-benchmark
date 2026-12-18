@@ -42,8 +42,6 @@ To upload your generated videos privately, request access through the [Physics-I
 
 The leaderboard is also hosted at: [physics-iq-verified.anates.ai](https://physics-iq-verified.anates.ai)
 
-Note: the test data must under no circumstances be used to improve a submission score - not for BoN selection, and not by a prompt rewriter. E.g., we've seen frontier models independently download the test data when asked to optimize prompts. If using a frontier LLM prompt rewriter, disable internet access and make sure it doesn't have or gain access to the test data.
-
 | # | Model | input type | Physics-IQ verified | date added (YYYY-MM-DD) |
 |---|---|---|---|---|
 | 1 | [Odyssey-3 Pro](https://odyssey.systems) + best-of-8 ([WMReward](https://arxiv.org/abs/2601.10553) + MBR consensus, rank-sum) <small>(custom prompts)</small> reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/90) | multiframe (v2v) | **66.10** <br> 🥇 v2v | 2026-10-08 |
@@ -104,11 +102,15 @@ Note: the test data must under no circumstances be used to improve a submission 
 For details on the Physics-IQ Verified metrics, see the [arXiv report](https://arxiv.org/abs/2606.18943).
 
 Unless specified by `op` for original prompt in the entry, all reported scores use best-practice-prompts (`bpp`) based on a custom templater for each specific model.
-> Rules: 
->1. One run is sufficient to be included on the verified leaderboard. In general, we recommend to use 4 runs reporting mean and standard deviation. To claim SOTA (on i2v and/or v2v), reporting standard deviation across 4 runs is required.
->2. Leaderboard entries need to link a tech report / reproducible github repo or some other form of documentation that enables others to read and understand the methodological details of your approach.
->3. Since Physics-IQ Original and Verified share scenarios, you must not use signal from one to improve scores on the other.
 
+#### Verified leaderboard rules
+
+1. **Identify the submitter.** We do not accept anonymous submissions.
+2. **Document your method.** Link a technical report, a reproducible GitHub repository, or other documentation that explains how you obtained the reported score.
+3. **Keep test data out of score optimization.** Never use test data to improve a submission score, including for best-of-N selection or prompt rewriting. Physics-IQ Original and Verified share scenarios, so you must also avoid using any signal from one to improve scores on the other. We have seen frontier models independently download test data when asked to optimize prompts. If you use a frontier LLM to rewrite prompts, disable its internet access and ensure it cannot access the test data locally or acquire it elsewhere.
+4. **Avoid benchmark overfitting.** Techniques designed specifically to improve Physics-IQ scores, such as copying frames to boost the score, are prohibited.
+5. **Report independent runs.** To qualify for one of the top three places in i2v or one of the top three in v2v, report the mean and standard deviation across four independent runs. For other places, one run is sufficient and four are recommended.
+6. **Check the current rules.** Because video generation models evolve rapidly, the Physics-IQ Verified team may revise the leaderboard selection criteria and rules at any time at its discretion.
 
 ### Physics-IQ Original Leaderboard
 
@@ -365,7 +367,7 @@ First choose the input mode used by your model.
 
 **D2. Name each model-run folder.**
 
-Save generated videos in one directory per model run. For leaderboard-style reporting, generate four independent runs for each model and prompt setting. The aggregate leaderboard score in Step G is computed as the mean ± standard deviation across these four runs. Use the folder name to encode both the prompt setting and the run number:
+Save generated videos in one directory per model run. For four-run reporting, generate four independent runs for each model and prompt setting. The aggregate leaderboard score in Step G is computed as the mean ± standard deviation across these four runs. Use the folder name to encode both the prompt setting and the run number:
 
 ```plaintext
 <model_name>-<prompt_setting>-run_<run_number>
@@ -471,7 +473,7 @@ The verified score printed by the evaluator is stored as `final_score_view` in e
 ### G. Aggregate Leaderboard Scores
 
 Step F reports per-run original and verified score variants. 
-To report a Physics-IQ Verified leaderboard score, use the verified score from each run and compute the mean and standard deviation across the standard four runs.
+For a four-run Physics-IQ Verified submission, compute the mean and standard deviation of the four verified scores.
 Report this as `score ± std` in the leaderboard table.
 
 To do this, use `aggregate_runs_from_csvs.py` can be used as follows:
@@ -484,7 +486,7 @@ uv run physiq/aggregate_runs_from_csvs.py \
   --score-type verified
 ```
 
-We also accept single run results, but we do recommend using 4 runs.
+Single-run results are eligible for places outside the top three in each category. We recommend four runs for all entries.
 
 ### H. Submit Your Results
 
@@ -507,10 +509,14 @@ Private upload access requires approval so each submission can be uploaded to it
 
 Each submission consists of three parts:
 
-**1. Submission card.** Copy `submission_verified/submission.yaml` and fill in every field — `public_info:`
+**1. Submission card.** Copy `submission_verified/submission.yaml` and fill in the applicable fields — `public_info:`
 (model/run metadata plus upsampling/generation cost fields; the GPU and time fields — `upsample_gpu`/`upsample_ngpu`/`upsample_time` and `generation_gpu`/`generation_ngpu`/`generation_time` — are only required if you ran upsampling/generation yourself rather than via API), `reported_scores:` (your self-reported benchmark scores), and the `terms:`/`warranties:` blocks (see [Physics-IQ Verifed Submission Terms](https://docs.google.com/document/d/1uTDIuPDtMrELTg9YqNdQwxw5q82pDJnr9xAGurNHZ2M)). The upload is rejected if any required field is empty or terms/warranties aren't accepted. See `submission_verified/example/submission.yaml` for a filled-in reference.
 
+Set `agent_use` to `true` if an agent iteratively refined part of the generation process, such as the prompt or starting frame. Set `image_upsampling` to `true` if you edited or enhanced the starting frame beyond the model’s required input preparation. If an agent iteratively edited the starting frame, set both flags. For each enabled flag, fill in the corresponding `_method` field. The `_source` link is optional.
+
 **2. Descriptions file.** Provide the `descriptions.csv` actually used to generate your videos (columns: `scenario`, `description`, `generated_video_name`) — every video in your run directories must appear in `generated_video_name`, or the upload is rejected. See `submission_verified/example/descriptions.csv`.
+
+If you use prompt upsampling, put the **exact final prompt you supplied to the video generation model** in the `description` column for each submitted video. Preserve the wording, including any instructions added during rewriting. The uploader compares each prompt with the original and registered best-practice prompts for the same benchmark ID, ignoring case, punctuation, and whitespace. An exact match after normalization blocks submission. A word-sequence similarity of 90% to below 100% counts as a near-match. The uploader warns when up to 5% of submitted benchmark IDs have near-matches and rejects submissions above that limit. For 198 scenarios, 9 near-matches are allowed and 10 trigger rejection.
 
 **3. Run directories.** Each run directory must contain exactly **198 MP4s**, one per scenario: exactly 198 files, each exactly 5 seconds (±0.001s), zero-padded 4-digit prefixes (`0001_*.mp4` … `0198_*.mp4`), and a single consistent FPS matching the card's `fps` field.
 
