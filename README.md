@@ -22,14 +22,14 @@ Physics-IQ Verified website: [physics-iq-verified.anates.ai](https://physics-iq-
 - **High resolution and frame rate**: Videos are recorded at 3840 × 2160 resolution and 30 frames per second.
 
 <p align="center">
-  <img src="assets/teaser1.gif" width="23%" alt="Teaser 1">
-  <img src="assets/teaser2.gif" width="23%" alt="Teaser 2">
-  <img src="assets/teaser3.gif" width="23%" alt="Teaser 3">
-  <img src="assets/teaser4.gif" width="23%" alt="Teaser 4">
-  <img src="assets/teaser5.gif" width="23%" alt="Teaser 5">
-  <img src="assets/teaser6.gif" width="23%" alt="Teaser 6">
-  <img src="assets/teaser7.gif" width="23%" alt="Teaser 7">
-  <img src="assets/teaser8.gif" width="23%" alt="Teaser 8">
+  <a href="assets/teaser1.gif"><img src="assets/teaser1.webp" width="23%" alt="Teaser 1"></a>
+  <a href="assets/teaser2.gif"><img src="assets/teaser2.webp" width="23%" alt="Teaser 2"></a>
+  <a href="assets/teaser3.gif"><img src="assets/teaser3.webp" width="23%" alt="Teaser 3"></a>
+  <a href="assets/teaser4.gif"><img src="assets/teaser4.webp" width="23%" alt="Teaser 4"></a>
+  <a href="assets/teaser5.gif"><img src="assets/teaser5.webp" width="23%" alt="Teaser 5"></a>
+  <a href="assets/teaser6.gif"><img src="assets/teaser6.webp" width="23%" alt="Teaser 6"></a>
+  <a href="assets/teaser7.gif"><img src="assets/teaser7.webp" width="23%" alt="Teaser 7"></a>
+  <a href="assets/teaser8.gif"><img src="assets/teaser8.webp" width="23%" alt="Teaser 8"></a>
 </p>
 
 ---
