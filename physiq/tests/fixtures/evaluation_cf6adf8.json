@@ -1,0 +1,137 @@
+{
+  "views": {
+    "perspective-left": {
+      "spatiotemporal_iou_v1": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "spatiotemporal_iou_v2": [
+        0.3333333333333333,
+        0.0,
+        1.0
+      ],
+      "spatial_iou_v1": 0.25,
+      "spatial_iou_v2": 0.25,
+      "weighted_spatial_iou_v1": 0.16666666666666669,
+      "weighted_spatial_iou_v2": 0.33333333333333337,
+      "v1_mse": [
+        0.0166015625,
+        0.0166015625,
+        0.0166015625
+      ],
+      "v2_mse": [
+        0.2353515625,
+        0.0947265625,
+        0.0947265625
+      ],
+      "variance_spatial": 1.0,
+      "variance_weighted_spatial": 0.8,
+      "variance_spatiotemporal_iou": [
+        0.6666666666666666,
+        1.0,
+        1.0
+      ],
+      "variance_mse": [
+        0.25,
+        0.0625,
+        0.0625
+      ]
+    },
+    "perspective-center": {
+      "spatiotemporal_iou_v1": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "spatiotemporal_iou_v2": [
+        0.3333333333333333,
+        0.0,
+        0.0
+      ],
+      "spatial_iou_v1": 0.25,
+      "spatial_iou_v2": 0.25,
+      "weighted_spatial_iou_v1": 0.16666666666666669,
+      "weighted_spatial_iou_v2": 0.14285714285714288,
+      "v1_mse": [
+        0.0009765625,
+        0.0009765625,
+        0.0009765625
+      ],
+      "v2_mse": [
+        0.2197265625,
+        0.0791015625,
+        0.0791015625
+      ],
+      "variance_spatial": 1.0,
+      "variance_weighted_spatial": 0.8,
+      "variance_spatiotemporal_iou": [
+        0.6666666666666666,
+        1.0,
+        1.0
+      ],
+      "variance_mse": [
+        0.25,
+        0.0625,
+        0.0625
+      ]
+    },
+    "perspective-right": {
+      "spatiotemporal_iou_v1": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "spatiotemporal_iou_v2": [
+        0.3333333333333333,
+        0.0,
+        0.0
+      ],
+      "spatial_iou_v1": 0.25,
+      "spatial_iou_v2": 0.25,
+      "weighted_spatial_iou_v1": 0.16666666666666666,
+      "weighted_spatial_iou_v2": 0.14285714285714288,
+      "v1_mse": [
+        0.0166015625,
+        0.0166015625,
+        0.0166015625
+      ],
+      "v2_mse": [
+        0.2353515625,
+        0.0947265625,
+        0.0947265625
+      ],
+      "variance_spatial": 1.0,
+      "variance_weighted_spatial": 0.8,
+      "variance_spatiotemporal_iou": [
+        0.6666666666666666,
+        1.0,
+        1.0
+      ],
+      "variance_mse": [
+        0.25,
+        0.0625,
+        0.0625
+      ]
+    }
+  },
+  "scores": {
+    "score_spatiotemporal": 0.24999687503906198,
+    "score_spatial": 0.25,
+    "score_weighted_spatial": 0.2083333333333332,
+    "score_mse": -0.1136,
+    "final_score_raw": 0.3497100694574651,
+    "final_score_stable": 0.23611006945746507,
+    "final_score_orig": 0.3497100694574651,
+    "variance_mse": 0.125,
+    "variance_spatiotemporal_iou": 0.8889,
+    "variance_spatial": 1.0,
+    "variance_weighted_spatial": 0.8000000000000002,
+    "final_score_view": 0.42708255011394974,
+    "score_spatiotemporal_view": 0.24999687222663233,
+    "score_spatial_view": 0.24999999750000004,
+    "score_weighted_spatial_view": 0.2083333307291666,
+    "score_mse_view": 1.0,
+    "final_score_origround": 34.97
+  }
+}

@@ -22,14 +22,14 @@ Physics-IQ Verified website: [physics-iq-verified.anates.ai](https://physics-iq-
 - **High resolution and frame rate**: Videos are recorded at 3840 × 2160 resolution and 30 frames per second.
 
 <p align="center">
-  <img src="assets/teaser1.gif" width="23%" alt="Teaser 1">
-  <img src="assets/teaser2.gif" width="23%" alt="Teaser 2">
-  <img src="assets/teaser3.gif" width="23%" alt="Teaser 3">
-  <img src="assets/teaser4.gif" width="23%" alt="Teaser 4">
-  <img src="assets/teaser5.gif" width="23%" alt="Teaser 5">
-  <img src="assets/teaser6.gif" width="23%" alt="Teaser 6">
-  <img src="assets/teaser7.gif" width="23%" alt="Teaser 7">
-  <img src="assets/teaser8.gif" width="23%" alt="Teaser 8">
+  <a href="assets/teaser1.gif"><img src="assets/teaser1.webp" width="23%" alt="Teaser 1"></a>
+  <a href="assets/teaser2.gif"><img src="assets/teaser2.webp" width="23%" alt="Teaser 2"></a>
+  <a href="assets/teaser3.gif"><img src="assets/teaser3.webp" width="23%" alt="Teaser 3"></a>
+  <a href="assets/teaser4.gif"><img src="assets/teaser4.webp" width="23%" alt="Teaser 4"></a>
+  <a href="assets/teaser5.gif"><img src="assets/teaser5.webp" width="23%" alt="Teaser 5"></a>
+  <a href="assets/teaser6.gif"><img src="assets/teaser6.webp" width="23%" alt="Teaser 6"></a>
+  <a href="assets/teaser7.gif"><img src="assets/teaser7.webp" width="23%" alt="Teaser 7"></a>
+  <a href="assets/teaser8.gif"><img src="assets/teaser8.webp" width="23%" alt="Teaser 8"></a>
 </p>
 
 ---
@@ -449,6 +449,8 @@ uv run physiq/run_physics_iq.py \
 - `--output_folder`: directory where result CSV files and plots will be saved.
 - `--descriptions_file`: path to the descriptions CSV used for the benchmark.
 - `--benchmark_base_folder`: parent folder containing `physics-IQ-benchmark-verified`.
+
+If evaluation is interrupted, rerun the same command with the same output directory. The evaluator reuses verified videos and masks, recomputes an unfinished run’s metrics, and regenerates its reports. Keep the hidden `.verified` directories alongside the cached files.
 
 The evaluator writes one result CSV and one metrics JSON per input folder, using the input folder name as the file stem:
 

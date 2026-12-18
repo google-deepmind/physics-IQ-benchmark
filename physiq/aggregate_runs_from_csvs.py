@@ -20,6 +20,7 @@ from physiq.calculate_iq_score_stable import (
     VERIFIED_SCORES_LIST,
     IQTable,
 )
+from physiq.utils import valid_report_input
 
 SCORE_COLS = {
     "original": [ORIG_SCORE_KEY] + SCORES_LIST,
@@ -70,6 +71,11 @@ def main() -> pd.DataFrame:
     if len(args.csv_files) > 4:
         parser.error("At most 4 CSV files are supported.")
 
+    for path in args.csv_files:
+        if not valid_report_input(path):
+            parser.error(
+                f"Incomplete evaluation result: {path}. Rerun its evaluation before aggregation."
+            )
     scores_df = pd.DataFrame(
         [IQTable.from_csv(p, metadata={}).get_output_dict() for p in args.csv_files]
     )
