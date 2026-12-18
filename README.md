@@ -110,7 +110,7 @@ Unless specified by `op` for original prompt in the entry, all reported scores u
 3. **Keep test data out of score optimization.** Never use test data to improve a submission score, including for best-of-N selection or prompt rewriting. Physics-IQ Original and Verified share scenarios, so you must also avoid using any signal from one to improve scores on the other. We have seen frontier models independently download test data when asked to optimize prompts. If you use a frontier LLM to rewrite prompts, disable its internet access and ensure it cannot access the test data locally or acquire it elsewhere.
 4. **Avoid benchmark overfitting.** Techniques designed specifically to improve Physics-IQ scores, such as copying frames to boost the score, are prohibited.
 5. **Report independent runs.** To qualify for one of the top three places in i2v or one of the top three in v2v, report the mean and standard deviation across four independent runs. For other places, one run is sufficient and four are recommended.
-6. **Check the current rules.** Because video generation models evolve rapidly, the Physics-IQ Verified team may revise the leaderboard selection criteria and rules at any time at its discretion.
+6. **Check the current rules.** Because video generation models evolve rapidly, the Physics-IQ Verified team may revise the leaderboard selection criteria and rules at any time at its discretion, and may reject submissions.
 
 ### Physics-IQ Original Leaderboard
 
