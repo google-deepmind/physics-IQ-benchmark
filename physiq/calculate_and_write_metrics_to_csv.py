@@ -20,11 +20,20 @@ import gc
 import os
 from collections import defaultdict
 from dataclasses import dataclass
+from pathlib import Path
 
 import cv2
 import numpy as np
 import pandas as pd
 import tqdm
+
+from physiq.utils import (
+    atomic_output,
+    file_digest,
+    is_csv_complete,
+    result_record,
+    write_record,
+)
 
 
 def get_video_frame_count(filepath):
@@ -66,14 +75,18 @@ class ViewFrames:
 
 
 def load_and_resize_video(
-    filepath, start_frame, end_frame, target_size=None, normalize=True
+    filepath: str,
+    start_frame: float,
+    end_frame: float,
+    target_size: tuple[int, int] | None = None,
+    normalize: bool = True,
 ) -> np.ndarray:
     """Load and resize a video.
 
     Args:
         filepath: Path to the video file.
         start_frame: Index of the first frame to load.
-        end_frame: Index of the last frame to load.
+        end_frame: Exclusive end of the frame range.
         target_size: Desired size of the frames (width, height).
         normalize: Whether to normalize the pixel values to the range [0, 1].
 
@@ -97,6 +110,10 @@ def load_and_resize_video(
             frames.append(frame)
         frame_idx += 1
     cap.release()
+    if len(frames) != round(end_frame - start_frame) or not frames:
+        raise ValueError(
+            f"Incomplete frame range in {filepath}: read {len(frames)} frames"
+        )
     return np.stack(frames)
 
 
@@ -144,7 +161,7 @@ def compute_weighted_spatial_iou(weighted_spatial_1, weighted_spatial_2):
 
 
 def load_view(
-    paths: ViewPaths, start_frame: int, end_frame: int, consider_frames: int
+    paths: ViewPaths, start_frame: float, end_frame: float, consider_frames: float
 ) -> ViewFrames | None:
     """Load and prepare all frames for one view from disk.
 
@@ -262,7 +279,11 @@ def compute_view_metrics(frames: ViewFrames) -> dict:
 
 
 def process_view(
-    paths: ViewPaths, view: str, start_frame: int, end_frame: int, consider_frames: int
+    paths: ViewPaths,
+    view: str,
+    start_frame: float,
+    end_frame: float,
+    consider_frames: float,
 ) -> dict | None:
     """Load frames and compute metrics for one view; keys are suffixed with the view name."""
     frames = load_view(paths, start_frame, end_frame, consider_frames)
@@ -315,42 +336,31 @@ def process_videos(
     generated_folder: str,
     binary_real_folder: str,
     binary_generated_folder: str,
-    csv_file_path: str,
-    fps: int,
-    video_time_selection="first",
+    csv_file_path: str | Path,
+    fps: float,
+    video_time_selection: str = "first",
     n_processes: int = 2,
-):
-    """Goes through the videos and masks, and calculates metrics.
-
-    This function processes a set of real and generated videos along with their
-    corresponding binary masks. It calculates various metrics such as MSE,
-    IOU, and others, and saves the results to a specified CSV file.
+    expected_real_files: set[str] | None = None,
+    input_signature: str | None = None,
+) -> None:
+    """Compute all three views of each scene and publish the per-scene metrics CSV.
 
     Args:
-        real_folders (str): A path to folder containing real
-          videos.
-        generated_folders (str): A paths to folder containing
-          generated videos.
-        binary_real_folders (str): A path to folder containing
-          binary masks for real videos.
-        binary_generated_folder (str): A path to folders
-          containing binary masks for generated videos.
-        csv_file_path (str): The file path where the results will be saved as a
-          CSV file.
-        fps (int): frames per second (FPS) value for each
-          video.
-        video_time_selection (str): Specifies which part of the video to process
-          (e.g., 'first', 'last').
-        n_processes (int): Number of worker processes. 0 runs everything
-          serially in the main process (useful for debugging).
-
-    Returns:
-        None: This function does not return any value but saves the results to a
-        CSV file.
+        real_folder: Ground-truth videos for both takes.
+        generated_folder: Generated videos for the first take.
+        binary_real_folder: Masks corresponding to the ground-truth videos.
+        binary_generated_folder: Masks corresponding to the generated videos.
+        csv_file_path: Destination for the complete per-scene metrics.
+        fps: Frame rate used to select a five-second window.
+        video_time_selection: Select the first or last five seconds of each generation.
+        n_processes: Worker process count. Zero runs serially.
+        expected_real_files: Ground-truth filenames to score. Defaults to the
+            files in real_folder.
+        input_signature: Digest of the evaluation inputs and settings. When supplied,
+            record it with the completed CSV digest so a later run can reuse it.
     """
     if not os.path.exists(real_folder):
-        print(f"Folder not found: {real_folder}")
-        return
+        raise FileNotFoundError(real_folder)
 
     gen_video_duration_frames = get_video_frame_count(
         os.path.join(generated_folder, sorted(os.listdir(generated_folder))[0])
@@ -367,7 +377,10 @@ def process_videos(
 
     # First pass: collect IDs for each (scenario, view, take) from real filenames
     scenario_info = {}
-    for real_file in sorted(os.listdir(real_folder)):
+    real_files = (
+        os.listdir(real_folder) if expected_real_files is None else expected_real_files
+    )
+    for real_file in sorted(real_files):
         if not real_file.endswith(".mp4"):
             continue
         parts = real_file.split("_")
@@ -424,12 +437,15 @@ def process_videos(
     view_results_by_scenario = defaultdict(dict)
     completed_views = defaultdict(int)
 
-    def _store(scenario_name, view_result):
-        if view_result:
-            for key, value in view_result.items():
-                view_results_by_scenario[scenario_name][key] = (
-                    [float(v) for v in value] if isinstance(value, list) else value
-                )
+    def _store(
+        scenario_name: str, view_result: dict[str, float | list[float]] | None
+    ) -> None:
+        if not view_result:
+            raise ValueError(f"Missing view metrics for {scenario_name}")
+        for key, value in view_result.items():
+            view_results_by_scenario[scenario_name][key] = (
+                [float(v) for v in value] if isinstance(value, list) else value
+            )
         completed_views[scenario_name] += 1
         if completed_views[scenario_name] == 3:
             progress_bar.update(1)
@@ -462,6 +478,20 @@ def process_videos(
 
     if scenario_data:
         df = pd.DataFrame(scenario_data)
-        df.to_csv(csv_file_path, index=False)
+        with atomic_output(csv_file_path) as temporary:
+            df.to_csv(temporary, index=False)
+            if not is_csv_complete(temporary, scenario_info, round(consider_frames)):
+                raise ValueError(f"Incomplete metrics for {generated_folder}")
+            if input_signature is not None:
+                # Bind the digest before publishing. After a hard stop, an old CSV
+                # can only satisfy this record if it contains the identical metrics.
+                write_record(
+                    result_record(csv_file_path),
+                    {
+                        "inputs": input_signature,
+                        "frames": round(consider_frames),
+                        "csv": file_digest(temporary),
+                    },
+                )
     else:
-        print("No data to write to CSV")
+        raise ValueError("No scenario metrics to write")
