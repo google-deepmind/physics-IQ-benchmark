@@ -42,7 +42,7 @@ To upload your generated videos privately, request access through the [Physics-I
 
 The leaderboard is also hosted at: [physics-iq-verified.anates.ai](https://physics-iq-verified.anates.ai)
 
-| # | Model | input type | Physics-IQ verified | date added (YYYY-MM-DD) |
+| # | Model | Input Type | Physics-IQ Verified | Date Added (YYYY-MM-DD) |
 |---|---|---|---|---|
 | 1 | [Odyssey-3 Pro](https://odyssey.systems) + best-of-8 ([WMReward](https://arxiv.org/abs/2601.10553) + MBR consensus, rank-sum) <small>(custom prompts)</small> reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/90) | multiframe (v2v) | **66.10** <br> 🥇 v2v | 2026-10-08 |
 | 2 | [Cosmos3-Super](https://research.nvidia.com/labs/cosmos-lab/cosmos3/technical-report.pdf) + Prompt Upsampling + best-of-8 ([WMReward](https://arxiv.org/abs/2601.10553) + MBR consensus) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/87) | multiframe (v2v) | **65.47** <br> 🥈 v2v | 2026-10-12 |
@@ -102,6 +102,16 @@ The leaderboard is also hosted at: [physics-iq-verified.anates.ai](https://physi
 For details on the Physics-IQ Verified metrics, see the [arXiv report](https://arxiv.org/abs/2606.18943).
 
 Unless specified by `op` for original prompt in the entry, all reported scores use best-practice-prompts (`bpp`) based on a custom templater for each specific model.
+
+#### Miscellaneous submissions
+
+These methods use a form of **pre-rendering** to guide video generation. For example, a video generation system may predict object trajectories, edit an image to show a future state, or render part or all of a motion sequence before generating the final video.
+
+We report these scores separately from the i2v and v2v rankings. The same rules on test data and score optimization apply.
+
+| # | Model | Input Type | Physics-IQ Verified | Pre-rendering | Date Added (YYYY-MM-DD) |
+|---|---|---|---|---|---|
+| 1 | Example Model | i2v | XX.XX | Simulated motion video | — |
 
 #### Verified leaderboard rules
 
