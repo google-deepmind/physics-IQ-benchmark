@@ -514,7 +514,11 @@ Each submission consists of three parts:
 **1. Submission card.** Copy `submission_verified/submission.yaml` and fill in the applicable fields — `public_info:`
 (model/run metadata plus upsampling/generation cost fields; the GPU and time fields — `upsample_gpu`/`upsample_ngpu`/`upsample_time` and `generation_gpu`/`generation_ngpu`/`generation_time` — are only required if you ran upsampling/generation yourself rather than via API), `reported_scores:` (your self-reported benchmark scores), and the `terms:`/`warranties:` blocks (see [Physics-IQ Verifed Submission Terms](https://docs.google.com/document/d/1uTDIuPDtMrELTg9YqNdQwxw5q82pDJnr9xAGurNHZ2M)). The upload is rejected if any required field is empty or terms/warranties aren't accepted. See `submission_verified/example/submission.yaml` for a filled-in reference.
 
-Set `agent_use` to `true` if an agent iteratively refined part of the generation process, such as the prompt or starting frame. Set `image_upsampling` to `true` if you edited or enhanced the starting frame beyond the model’s required input preparation. If an agent iteratively edited the starting frame, set both flags. For each enabled flag, fill in the corresponding `_method` field. The `_source` link is optional.
+Set `agent_use` to `true` if an agent iteratively refined part of the generation process, such as the prompt or starting frame.
+
+Set `pre_rendering` to `true` if you create or edit visual or spatial information at inference time to guide video generation. Examples include predicted object trajectories, edited starting images, generated keyframes, and rendered motion sequences. Required resizing, text-only prompt rewriting, and training-only simulations do not count. If an agent iteratively refines this guidance, set both flags.
+
+For each enabled flag, fill in the corresponding `_method` field. The `_source` link is optional.
 
 **2. Descriptions file.** Provide the `descriptions.csv` actually used to generate your videos (columns: `scenario`, `description`, `generated_video_name`) — every video in your run directories must appear in `generated_video_name`, or the upload is rejected. See `submission_verified/example/descriptions.csv`.
 
