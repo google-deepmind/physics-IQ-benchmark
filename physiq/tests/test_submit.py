@@ -16,11 +16,12 @@
 
 Performance note: session-scoped fixtures create 4 real videos via ffmpeg
 (correct, wrong-fps, wrong-resolution, wrong-duration). All run directories
-are populated with hard links to those videos, so only OS metadata operations
-are needed per test — no additional ffmpeg calls.
+are populated with hard links. Each test gets its own copy of the common
+source clip to avoid exhausting the per-file link limit across runs.
 """
 
 import csv
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -72,10 +73,18 @@ def _populate_run(dest: Path, base_video: Path, overrides: dict[int, Path] | Non
 # ── session-scoped source videos (ffmpeg called exactly 4 times total) ────────
 
 @pytest.fixture(scope="session")
-def correct_video(tmp_path_factory) -> Path:
+def _correct_video_source(tmp_path_factory) -> Path:
     p = tmp_path_factory.mktemp("src") / "correct.mp4"
     _make_video(p)
     return p
+
+
+@pytest.fixture
+def correct_video(tmp_path_factory, _correct_video_source) -> Path:
+    # One test can link the clip into several 198-video runs. Sharing its
+    # inode across all tests exceeds the NTFS link limit (WinError 1142).
+    path = tmp_path_factory.mktemp("clip") / "correct.mp4"
+    return shutil.copyfile(_correct_video_source, path)
 
 
 @pytest.fixture(scope="session")
