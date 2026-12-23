@@ -20,6 +20,7 @@ are populated with hard links to those videos, so only OS metadata operations
 are needed per test — no additional ffmpeg calls.
 """
 
+import codecs
 import csv
 import subprocess
 from pathlib import Path
@@ -473,6 +474,20 @@ def _make_descriptions_csv(
         writer.writeheader()
         writer.writerows(rows)
     return path
+
+
+def test_descriptions_with_utf8_bom(tmp_path):
+    run_dir = tmp_path / "run_01"
+    run_dir.mkdir()
+    (run_dir / "clip.mp4").touch()
+    desc = _make_descriptions_csv(tmp_path, run_dir)
+    desc.write_bytes(codecs.BOM_UTF8 + desc.read_bytes())
+    assert _validate_descriptions(desc, [run_dir]) == []
+
+    (run_dir / "missing.mp4").touch()
+    errors = _validate_descriptions(desc, [run_dir])
+    assert len(errors) == 1
+    assert "missing.mp4" in errors[0]
 
 
 @pytest.mark.ffmpeg

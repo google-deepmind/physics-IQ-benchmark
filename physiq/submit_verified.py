@@ -344,7 +344,7 @@ def _validate_descriptions(
     errors = []
 
     try:
-        with descriptions.open(newline="", encoding="utf-8") as f:
+        with descriptions.open(newline="", encoding="utf-8-sig") as f:
             reader = csv.DictReader(f)
             rows = list(reader)
             fieldnames = reader.fieldnames or []
