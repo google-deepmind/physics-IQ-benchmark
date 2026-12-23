@@ -14,58 +14,38 @@
 # ==============================================================================
 
 import argparse
+import hashlib
 import json
 import math
 import os
 import subprocess
 import warnings
+from collections.abc import Collection, Iterable
+from pathlib import Path
 
-import cv2
 import matplotlib.pyplot as plt
 import pandas as pd
 from matplotlib.ticker import FuncFormatter
 
-from physiq.binary_mask_generator import generate_binary_masks
+from physiq.binary_mask_generator import generate_mask, mask_name
 from physiq.calculate_and_write_metrics_to_csv import process_videos
 from physiq.calculate_iq_score import calculate_iq_score
 from physiq.calculate_iq_score_stable import IQTable
-from physiq.fps_changer import change_video_fps
+from physiq.fps_changer import convert_video
 from physiq.plot_settings import model_to_color, model_to_plotting_name
-
-
-def is_csv_complete(csv_file_path: str, expected_scenarios: set[str]) -> bool:
-    """
-    Checks if the CSV file exists and contains all required scenarios.
-
-    Args:
-        csv_file_path: Path to the CSV file.
-        expected_scenarios: Set of expected scenario names with suffixes.
-
-    Returns:
-        bool: True if the CSV file is complete, False otherwise.
-    """
-    if not os.path.exists(csv_file_path):
-        return False
-
-    # Load the calculated CSV file
-    df = pd.read_csv(csv_file_path)
-
-    # Extract base scenario names from descriptions (strip `perspective-center_take-1`, `perspective-left_take-1`)
-    base_expected_scenarios = {
-        scenario.split("_")[-1] for scenario in expected_scenarios
-    }
-    csv_scenarios = set(df["scenario"])
-
-    # Check for missing scenarios
-    missing_scenarios = base_expected_scenarios - csv_scenarios
-    if missing_scenarios:
-        print(
-            f"CSV file {csv_file_path} is incomplete. Missing scenarios: {missing_scenarios}"
-        )
-        return False
-
-    print(f"CSV file {csv_file_path} is complete with all scenarios.")
-    return True
+from physiq.utils import (
+    atomic_output,
+    ensure_derived_video,
+    evaluation_lock,
+    file_digest,
+    is_csv_complete,
+    read_record,
+    result_record,
+    valid_report_input,
+    validate_source_video,
+    video_properties,
+    write_record,
+)
 
 
 def rename_generated_videos(
@@ -83,6 +63,8 @@ def rename_generated_videos(
     name_mapping = {}
     prefix_length = 4
     for realfile in sorted(os.listdir(real_video_directory)):
+        if not realfile.endswith(".mp4"):
+            continue
         parts = realfile.split("_")
         name_mapping[realfile[:prefix_length]] = "_".join(
             [
@@ -102,7 +84,7 @@ def rename_generated_videos(
             raise ValueError("Only .mp4 files are supported.")
 
 
-def validate_path_exists(directory: str, description: str) -> None:
+def validate_path_exists(directory: str | Path, description: str) -> None:
     """
     Validates that a directory exists.
 
@@ -118,7 +100,7 @@ def validate_path_exists(directory: str, description: str) -> None:
 
 
 def validate_folder_files_exist(
-    folder: str, expected_files: set[str], description: str
+    folder: str | Path, expected_files: set[str], description: str
 ) -> None:
     """
     Validates that a folder exists and contains all expected files.
@@ -135,8 +117,6 @@ def validate_folder_files_exist(
         raise FileNotFoundError(f"{description} folder does not exist: {folder}")
 
     actual_files = {f for f in sorted(os.listdir(folder)) if f.endswith(".mp4")}
-    fps = int(description.split(" ")[-1])
-    expected_files = {f.replace("30FPS", f"{fps}FPS") for f in actual_files}
     missing_files = expected_files - actual_files
     if missing_files:
         raise FileNotFoundError(
@@ -146,7 +126,7 @@ def validate_folder_files_exist(
     print(f"{description} folder is valid with all required files.")
 
 
-def get_video_duration(video_path):
+def get_video_duration(video_path: str | Path) -> float:
     """Return the duration of a video in seconds using ffprobe."""
     result = subprocess.run(
         [
@@ -162,12 +142,14 @@ def get_video_duration(video_path):
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
     )
+    if result.returncode:
+        raise ValueError(f"Cannot read video duration: {video_path}")
     return float(result.stdout)
 
 
 def validate_generations(
     input_folder: str, num_videos: int = 198, video_duration_s: float = 5
-):
+) -> None:
     """Check that num_videos .mp4 videos exist, each video_duration_s seconds with an ID prefix from 0001_ to 0198_."""
 
     assert os.path.exists(input_folder)
@@ -201,8 +183,8 @@ def validate_generations(
 
 
 def validate_video_files(
-    input_folder: str,
-    descriptions_file: str,
+    input_folder: str | Path,
+    descriptions_file: str | Path,
     video_type: str,
     fps: int,
     include_take_2: bool = False,
@@ -227,7 +209,7 @@ def validate_video_files(
     descriptions = pd.read_csv(descriptions_file)
     expected_files = set(descriptions["scenario"])  # Includes ".mp4"
 
-    def modify_file_name(file_name):
+    def modify_file_name(file_name: str) -> str:
         file_id, view, take, scenario = file_name.split("_")
         if video_type != "":
             new_name = f"{file_id}_{video_type}_{fps}FPS_{view}_{take}_{scenario}"
@@ -243,13 +225,7 @@ def validate_video_files(
 
     # Filter out `take-2` files if `include_take_2` is False
 
-    video_files = {f for f in sorted(os.listdir(input_folder)) if f.endswith(".mp4")}
-
-    video_files = {
-        f.replace("30FPS", f"{fps}FPS")
-        for f in sorted(os.listdir(input_folder))
-        if f.endswith(".mp4")
-    }
+    video_files = {f for f in os.listdir(input_folder) if f.endswith(".mp4")}
 
     missing_files = expected_files - video_files
     extra_files = video_files - expected_files
@@ -288,10 +264,10 @@ def get_video_fps(input_folder: str) -> float:
     fps_values = set()
     for video_file in video_files:
         video_path = os.path.join(input_folder, video_file)
-        cap = cv2.VideoCapture(video_path)
-        fps = cap.get(cv2.CAP_PROP_FPS)
+        fps, _, _, _ = video_properties(video_path)
+        if not math.isfinite(fps) or fps <= 0:
+            raise ValueError(f"Invalid frame rate in {video_path}: {fps}")
         fps_values.add(fps)
-        cap.release()
 
     if len(fps_values) > 1:
         raise ValueError(f"Inconsistent FPS values: {fps_values}")
@@ -301,114 +277,121 @@ def get_video_fps(input_folder: str) -> float:
     return fps
 
 
+def fps_directory(fps: float) -> str:
+    """Return the cache directory name for an exact frame rate in FPS."""
+    # Avoid rounding fractional rates onto the authoritative 30FPS source folder.
+    value = int(fps) if float(fps).is_integer() else fps
+    return f"{value}FPS"
+
+
 def ensure_real_videos_at_fps(
-    target_fps: float, descriptions_file: str, gt_folder: str
+    target_fps: float, descriptions_file: str | Path, gt_folder: str | Path
 ) -> str:
-    """
-    Ensures that the gt_folder/split-videos/testing/{fps}FPS folder exists, generating it
-    from gt_folder/split-videos/testing/30FPS if necessary.
+    """Prepare the ground-truth testing videos at the requested frame rate.
 
     Args:
-      output_folder: Path to the output folder.
-      target_fps: Target FPS for the videos.
-      descriptions_file: Path to the descriptions CSV file.
-      gt_folder: path to benchmark e.g.  ./physics-IQ-benchmark or ./physics-IQ-benchmark-verifed
+        target_fps: Evaluation frame rate in frames per second.
+        descriptions_file: Benchmark CSV identifying the required videos for both takes.
+        gt_folder: Root of the selected Original or Verified dataset.
 
     Returns:
-      Path to the folder containing the real videos at the target FPS.
+        Path to the validated testing videos. At 30 FPS this is the source
+        directory. Other frame rates use validated or regenerated conversions.
     """
-    testing_folder = os.path.join(gt_folder, "split-videos", "testing")
-    thirty_fps_folder = os.path.join(testing_folder, "30FPS")
-    target_fps_folder = os.path.join(testing_folder, f"{int(target_fps)}FPS")
-
-    if os.path.exists(target_fps_folder):
-        print(f"Validating real videos at FPS {int(target_fps)}...")
-        expected_files = validate_video_files(
-            thirty_fps_folder,
-            descriptions_file,
-            "testing-videos",
-            int(target_fps),
-            include_take_2=True,
+    root = Path(gt_folder) / "split-videos" / "testing"
+    source_folder = root / "30FPS"
+    target_folder = root / fps_directory(target_fps)
+    expected = validate_video_files(
+        source_folder, descriptions_file, "testing-videos", 30, True
+    )
+    for name in sorted(expected):
+        source = source_folder / name
+        width, height = validate_source_video(source, 30, 150)
+        if target_fps == 30:
+            continue
+        output = target_folder / name.replace("30FPS", f"{int(target_fps)}FPS")
+        ensure_derived_video(
+            source,
+            output,
+            ["fps-v1", target_fps],
+            (target_fps, int(5 * target_fps), width // 2 * 2, height // 2 * 2),
+            lambda: convert_video(source, output, target_fps),
+            accept_distributed=True,
         )
-        try:
-            validate_folder_files_exist(
-                target_fps_folder,
-                expected_files,
-                f"Real videos for FPS {int(target_fps)}",
-            )
-            print(
-                f"Real videos at FPS {int(target_fps)} are complete and ready at {target_fps_folder}."
-            )
-            return target_fps_folder
-        except FileNotFoundError:
-            print(f"Incomplete real videos at FPS {int(target_fps)}. Regenerating...")
-
-    print(f"Generating real videos for FPS {int(target_fps)} from 30FPS...")
-    validate_path_exists(thirty_fps_folder, "30FPS folder")
-    expected_files = validate_video_files(
-        thirty_fps_folder,
-        descriptions_file,
-        "testing-videos",
-        int(target_fps),
-        include_take_2=True,
-    )
-    change_video_fps(thirty_fps_folder, target_fps_folder, target_fps)
-    validate_folder_files_exist(
-        target_fps_folder, expected_files, f"Real videos for FPS {int(target_fps)}"
-    )
-
-    print(f"Real videos at FPS {int(target_fps)} are ready at {target_fps_folder}.")
-    return target_fps_folder
+    return str(target_folder)
 
 
 def ensure_binary_mask_structure(
-    input_folder: str,
+    input_folder: str | Path,
     target_fps: float,
     expected_files: set[str],
     is_real: bool,
-    gt_folder: str,
+    gt_folder: str | Path,
 ) -> str:
-    """
-    Ensures binary masks for videos are generated and validated.
+    """Prepare the binary masks required for evaluation.
 
     Args:
-      output_folder: Path to the base output folder.
-      input_folder: Path to the folder containing input videos.
-      target_fps: FPS of the videos.
-      expected_files: Set of filenames to validate.
-      is_real: Whether the masks are for real videos (True) or generated videos (False).
+        input_folder: Directory containing source videos.
+        target_fps: Expected source frame rate in frames per second.
+        expected_files: Source video filenames required by the benchmark descriptions.
+        is_real: Whether the inputs are ground truth. Precomputed ground-truth
+            masks can be adopted after validation. Generated masks require a
+            matching source digest and processing settings.
+        gt_folder: Root directory of the selected benchmark dataset.
 
     Returns:
-      Path to the binary masks folder.
+        Path to the directory containing the validated masks.
+
+    Raises:
+        ValueError: If a source video or rebuilt mask fails validation.
     """
-    folder_type = (
-        "real"
-        if is_real
-        else os.path.join("generated", os.path.basename(os.path.normpath(input_folder)))
-    )
-    binary_mask_folder = os.path.join(
-        gt_folder, "video-masks", folder_type, f"{int(target_fps)}FPS"
-    )
-
-    if not os.path.exists(binary_mask_folder):
-        print(
-            f"Binary masks for {'real' if is_real else 'generated'} videos do not exist. Creating..."
+    source_folder = Path(input_folder)
+    folder = Path(gt_folder) / "video-masks"
+    if is_real:
+        folder = folder / "real"
+    else:
+        identity = hashlib.sha256(os.fsencode(source_folder.resolve())).hexdigest()[:20]
+        folder = folder / "generated" / f"{source_folder.name}-{identity}"
+    folder = folder / fps_directory(target_fps)
+    outputs = set()
+    for name in sorted(expected_files):
+        source = source_folder / name
+        fps, frames, width, height = video_properties(source)
+        if not math.isclose(fps, target_fps, abs_tol=0.01) or frames != round(
+            5 * target_fps
+        ):
+            raise ValueError(f"Invalid source frame rate or frame count: {source}")
+        output = folder / mask_name(name, fps, is_real)
+        outputs.add(output.name)
+        ensure_derived_video(
+            source,
+            output,
+            ["mask-v1", is_real, fps, 10],
+            (fps, frames, width // 2 * 2, height // 2 * 2),
+            lambda: generate_mask(source, folder / name, is_real),
+            accept_distributed=is_real,
         )
-        os.makedirs(binary_mask_folder, exist_ok=True)
-        generate_binary_masks(input_folder, binary_mask_folder, is_real)
-
-    validate_folder_files_exist(
-        binary_mask_folder,
-        expected_files,
-        f"Binary masks for {'real' if is_real else 'generated'} videos at FPS {int(target_fps)}",
-    )
-    print(
-        f"Binary masks for {'real' if is_real else 'generated'} videos are ready at {binary_mask_folder}."
-    )
-    return binary_mask_folder
+    validate_folder_files_exist(folder, outputs, "binary masks")
+    return str(folder)
 
 
-def process_directory(directory_path: str, lazy_integrity: bool = False) -> None:
+def input_signature(
+    folders: Iterable[str | Path], descriptions_file: str | Path, fps: float
+) -> str:
+    """Hash the ordered input directories, descriptions and FPS for CSV reuse."""
+    digest = hashlib.sha256()
+    digest.update(f"metrics-v1:first:{fps}:{file_digest(descriptions_file)}".encode())
+    for folder in folders:
+        for path in sorted(Path(folder).glob("*.mp4")):
+            digest.update(os.fsencode(path.name) + b"\0" + file_digest(path).encode())
+    return digest.hexdigest()
+
+
+def process_directory(
+    directory_path: str | Path,
+    lazy_integrity: bool = False,
+    expected_scenarios: Collection[str] | None = None,
+) -> None:
     """
     Process all CSV files in a directory to compute Physics IQ scores
     and generate a bar plot.
@@ -419,6 +402,8 @@ def process_directory(directory_path: str, lazy_integrity: bool = False) -> None
         the check that detects accidental post-construction mutations; only use
         this when the integrity check is known to produce false positives (e.g.
         on pandas versions < 2.0).
+      expected_scenarios: Scene names or benchmark filenames required for each CSV.
+        Defaults to the benchmark descriptions.
 
     Returns:
       None
@@ -439,14 +424,21 @@ def process_directory(directory_path: str, lazy_integrity: bool = False) -> None
 
     for csv_file in csv_files:
         file_path = os.path.join(directory_path, csv_file)
+        if not valid_report_input(Path(file_path), expected_scenarios):
+            print(
+                f"Skipping incomplete result {csv_file}. Rerun its evaluation to repair it."
+            )
+            continue
         print(f"Processing {csv_file}...")
 
         model_name = os.path.splitext(csv_file)[0]
         iqtable = IQTable.from_csv(file_path, lazy_integrity=lazy_integrity)
         values = iqtable.get_output_dict()
         values["final_score_origround"] = calculate_iq_score(file_path)[0]
-        with open(os.path.join(directory_path, f"{model_name}_metrics.json"), "w") as f:
-            json.dump(values, f, indent=4)
+        with atomic_output(
+            Path(directory_path) / f"{model_name}_metrics.json"
+        ) as temporary:
+            temporary.write_text(json.dumps(values, indent=4))
         final_score_orig = round(values["final_score_orig"], 4) * 100
         final_score_verified = round(values["final_score_view"], 4) * 100
 
@@ -507,12 +499,15 @@ def process_directory(directory_path: str, lazy_integrity: bool = False) -> None
         plt.ylabel(f"{score_name} Physics-IQ score \n(higher=better)")
         ax.yaxis.set_major_formatter(FuncFormatter(lambda y, _: f"{y:.0f}%"))
         plt.tight_layout()
-        plt.savefig(
-            os.path.join(directory_path, f"physics_IQ_score_{score_name}_barplot.pdf")
-        )
+        with atomic_output(
+            Path(directory_path) / f"physics_IQ_score_{score_name}_barplot.pdf"
+        ) as temporary:
+            plt.savefig(temporary)
+        plt.close()
 
 
-if __name__ == "__main__":
+def main() -> None:
+    """Evaluate the requested runs and publish their scores in the output directory."""
 
     parser = argparse.ArgumentParser(
         description="Video Processing Script. During evaluation intermediate results (videos) are saved in the benchmark_base_folder."
@@ -583,6 +578,28 @@ if __name__ == "__main__":
     csv_files_folder = os.path.join(args.output_folder, benchmark_name, "results")
     os.makedirs(csv_files_folder, exist_ok=True)
 
+    with evaluation_lock(Path(csv_files_folder)):
+        evaluate_runs(args, benchmark_data_path, csv_files_folder)
+
+
+def evaluate_runs(
+    args: argparse.Namespace,
+    benchmark_data_path: str | Path,
+    csv_files_folder: str | Path,
+) -> None:
+    """Evaluate each input folder while holding the results directory lock.
+
+    Args:
+        args: Parsed evaluator CLI arguments.
+        benchmark_data_path: Root of the selected Original or Verified dataset.
+        csv_files_folder: Destination for per-run CSVs, metrics JSON and plots.
+    """
+    names = [Path(folder).name for folder in args.input_folders]
+    if len(names) != len(set(names)):
+        raise ValueError(
+            "Input folders must have distinct basenames within the same results directory."
+        )
+
     for input_folder in args.input_folders:
         print(f"\nProcessing folder: {input_folder}")
 
@@ -604,9 +621,6 @@ if __name__ == "__main__":
             int(fps),
             include_take_2=True,
         )
-        expected_real_files = {
-            f.replace("testing-videos", "mask-videos") for f in expected_real_files
-        }
         binary_mask_real_folder = ensure_binary_mask_structure(
             input_folder=real_video_folder,
             target_fps=fps,
@@ -616,7 +630,6 @@ if __name__ == "__main__":
         )
 
         # Generate binary masks for generated videos
-        validate_generations(input_folder=input_folder)
         rename_generated_videos(
             generated_video_directory=input_folder,
             real_video_directory=real_video_folder,
@@ -635,21 +648,30 @@ if __name__ == "__main__":
 
         input_folder_name = os.path.basename(input_folder.rstrip("/"))
         csv_file_path = os.path.join(csv_files_folder, f"{input_folder_name}.csv")
-        # Check if the CSV is complete
-        # Validate all required real video scenarios
-        expected_real_scenarios = validate_video_files(
-            real_video_folder,
+        frames = round(fps * 5)
+        signature = input_signature(
+            (
+                real_video_folder,
+                binary_mask_real_folder,
+                input_folder,
+                binary_mask_generated_folder,
+            ),
             args.descriptions_file,
-            "testing-videos",
-            int(fps),
-            include_take_2=True,
+            fps,
         )
-        # Check if the CSV is complete
-        if is_csv_complete(csv_file_path, expected_real_scenarios):
+        record_path = result_record(csv_file_path)
+        record = read_record(record_path)
+        if (
+            record.get("inputs") == signature
+            and os.path.isfile(csv_file_path)
+            and record.get("csv") == file_digest(csv_file_path)
+            and is_csv_complete(csv_file_path, expected_real_files, frames)
+        ):
             print(
                 f"Skipping calculations for {csv_file_path} as it is already complete."
             )
         else:
+            write_record(record_path, {"pending": True})
             process_videos(
                 real_folder=real_video_folder,
                 generated_folder=input_folder,
@@ -659,9 +681,19 @@ if __name__ == "__main__":
                 fps=fps,
                 video_time_selection="first",
                 n_processes=args.n_process,
+                expected_real_files=expected_real_files,
+                input_signature=signature,
             )
 
-    process_directory(csv_files_folder, lazy_integrity=args.lazy_integrity)
+    process_directory(
+        csv_files_folder,
+        lazy_integrity=args.lazy_integrity,
+        expected_scenarios=expected_real_files,
+    )
     print(f"\nCheck out {csv_files_folder} for saved plots and metrics.")
 
     print("Thank you for using the Physics-IQ benchmark!")
+
+
+if __name__ == "__main__":
+    main()

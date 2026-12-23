@@ -56,6 +56,7 @@ import re
 import shutil
 import subprocess
 import sys
+from difflib import SequenceMatcher
 from pathlib import Path
 
 import yaml
@@ -130,6 +131,17 @@ def _validate_card(card_data: dict) -> list[str]:
     missing = [k for k in REQUIRED_CARD_FIELDS if public_info.get(k) in (None, "")]
     for k in missing:
         errors.append(f"required field 'public_info.{k}' is empty")
+
+    for flag in ("agent_use", "image_upsampling"):
+        if flag not in public_info:
+            continue
+        enabled = public_info[flag]
+        if not isinstance(enabled, bool):
+            errors.append(f"public_info.{flag} must be true or false")
+        elif enabled:
+            method = public_info.get(f"{flag}_method")
+            if not isinstance(method, str) or not method.strip():
+                errors.append(f"public_info.{flag}_method must describe the method when {flag} is true")
 
     if public_info.get("prompt_upsampling") is True:
         missing = [k for k in UPSAMPLING_REQUIRED_CARD_FIELDS if public_info.get(k) in (None, "")]
@@ -259,7 +271,74 @@ def _validate_run_dir(run_dir: Path, card_fps: float, card_resolution: str) -> l
     return errors
 
 
-def _validate_descriptions(descriptions: Path, run_dirs: list[Path]) -> list[str]:
+def _validate_upsampled_prompts(rows: list[dict], submitted_names: set[str]) -> list[str]:
+    """Compare submitted prompts with each scenario’s original and best-practice prompts."""
+    from physiq.dataset import get_benchmark
+    from physiq.templater import REGISTRY
+
+    frame = get_benchmark().to_dataframe()
+    scenarios = {f"{row.id:04d}": row for row in frame.itertuples()}
+    templaters = {name: cls(frame) for name, cls in REGISTRY.items()}
+    checked_ids = set()
+    near_match_ids = set()
+    near_matches = []
+    errors = []
+    for row in rows:
+        name = (row["generated_video_name"] or "").strip()
+        if name not in submitted_names:
+            continue
+        prefix, separator, _ = name.partition("_")
+        scenario = scenarios.get(prefix)
+        if not separator or scenario is None:
+            errors.append(f"{name}: cannot resolve the four-digit benchmark ID for prompt comparison")
+            continue
+        words = _prompt_words(row["description"] or "")
+        if not words:
+            errors.append(f"{name}: missing prompt text in the description column")
+            continue
+
+        checked_ids.add(prefix)
+        references = {"OP": scenario.description}
+        for variant, templater in templaters.items():
+            references[f"BPP ({variant})"] = templater.generate_prompt(scenario.scenario)
+        matcher = SequenceMatcher(None, b=words, autojunk=False)
+        scores = {}
+        for variant, prompt in references.items():
+            matcher.set_seq1(_prompt_words(prompt))
+            scores[variant] = matcher.ratio()
+        closest = max(scores, key=scores.get)
+        similarity = scores[closest]
+        detail = f"{name}: {similarity:.1%} word-sequence similarity to {closest}"
+        if similarity == 1.0:
+            errors.append(
+                f"{detail}. Exact baseline match. Check that descriptions.csv contains "
+                "the final prompt supplied to the model."
+            )
+        elif similarity >= 0.90:
+            near_match_ids.add(prefix)
+            near_matches.append(detail)
+
+    if near_matches:
+        count = len(near_match_ids)
+        total = len(checked_ids)
+        summary = f"{count} of {total} submitted scenarios have near-matching prompts (5% allowed)."
+        guidance = "Check that descriptions.csv contains the final prompts supplied to the model."
+        message = "\n".join([summary, *near_matches, guidance])
+        if count > total * 5 // 100:
+            errors.append(message)
+        else:
+            print(f"WARNING: {message}", file=sys.stderr)
+    return errors
+
+
+def _prompt_words(prompt: str) -> list[str]:
+    """Return case-folded words in their original order for similarity scoring."""
+    return re.findall(r"[^\W_]+", prompt.casefold())
+
+
+def _validate_descriptions(
+    descriptions: Path, run_dirs: list[Path], *, prompt_upsampling: bool = False
+) -> list[str]:
     """Validate descriptions.csv structure and coverage of submitted videos."""
     errors = []
 
@@ -279,15 +358,19 @@ def _validate_descriptions(descriptions: Path, run_dirs: list[Path]) -> list[str
         )
         return errors
 
-    covered = {row["generated_video_name"].strip() for row in rows}
+    covered = {(row["generated_video_name"] or "").strip() for row in rows}
+    submitted_names = set()
     for run_dir in run_dirs:
         for mp4 in sorted(run_dir.glob("*.mp4")):
+            submitted_names.add(mp4.name)
             if mp4.name not in covered:
                 errors.append(
                     f"[{run_dir.name}] {mp4.name} not found in "
                     f"descriptions.csv generated_video_name column"
                 )
 
+    if prompt_upsampling:
+        errors.extend(_validate_upsampled_prompts(rows, submitted_names))
     return errors
 
 
@@ -425,7 +508,9 @@ def main() -> None:
         )
 
     # ── validate descriptions CSV ────────────────────────────────────────────
-    desc_errors = _validate_descriptions(descriptions, run_dirs)
+    desc_errors = _validate_descriptions(
+        descriptions, run_dirs, prompt_upsampling=card_data["public_info"]["prompt_upsampling"] is True
+    )
     if desc_errors:
         sys.exit(
             "ERROR: descriptions.csv validation failed:\n"
@@ -511,4 +596,6 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    if not __package__:
+        sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
     main()
