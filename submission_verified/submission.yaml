@@ -62,15 +62,17 @@ public_info:
   # Optional link to the agent's paper, implementation, or documentation.
   agent_use_source: null
 
-  # Set true if you enhanced or edited the starting frame beyond the model's required input preparation.
-  # Resizing to the model's required input dimensions alone leaves this false.
-  # If an agent iteratively edits the starting frame, set both agent_use and image_upsampling to true,
-  # even if the resolution stays the same.
-  image_upsampling: false
-  # When true, describe the transformation and any tool or model used.
-  image_upsampling_method: null
-  # Optional link to the image processing method's paper, implementation, or documentation.
-  image_upsampling_source: null
+  # Set true if you create or edit visual or spatial information at inference time
+  # to guide the final video generation, even within an integrated model.
+  # Examples include predicted object trajectories, an edited starting image,
+  # generated keyframes, or a rendered sequence showing part or all of the motion.
+  # Required resizing, text-only prompt rewriting, and training-only simulations
+  # do not count. If an agent iteratively refines this guidance, also set agent_use to true.
+  pre_rendering: false
+  # When true, describe what you pre-rendered, how you created it, and how it guided generation.
+  pre_rendering_method: null
+  # Optional link to the method's paper, implementation, or documentation.
+  pre_rendering_source: null
 
   # Which prompt variant was used for generation
   # op  = original prompts (descriptions_original.csv, unmodified)

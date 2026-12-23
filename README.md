@@ -22,14 +22,14 @@ Physics-IQ Verified website: [physics-iq-verified.anates.ai](https://physics-iq-
 - **High resolution and frame rate**: Videos are recorded at 3840 × 2160 resolution and 30 frames per second.
 
 <p align="center">
-  <img src="assets/teaser1.gif" width="23%" alt="Teaser 1">
-  <img src="assets/teaser2.gif" width="23%" alt="Teaser 2">
-  <img src="assets/teaser3.gif" width="23%" alt="Teaser 3">
-  <img src="assets/teaser4.gif" width="23%" alt="Teaser 4">
-  <img src="assets/teaser5.gif" width="23%" alt="Teaser 5">
-  <img src="assets/teaser6.gif" width="23%" alt="Teaser 6">
-  <img src="assets/teaser7.gif" width="23%" alt="Teaser 7">
-  <img src="assets/teaser8.gif" width="23%" alt="Teaser 8">
+  <a href="assets/teaser1.gif"><img src="assets/teaser1.webp" width="23%" alt="Teaser 1"></a>
+  <a href="assets/teaser2.gif"><img src="assets/teaser2.webp" width="23%" alt="Teaser 2"></a>
+  <a href="assets/teaser3.gif"><img src="assets/teaser3.webp" width="23%" alt="Teaser 3"></a>
+  <a href="assets/teaser4.gif"><img src="assets/teaser4.webp" width="23%" alt="Teaser 4"></a>
+  <a href="assets/teaser5.gif"><img src="assets/teaser5.webp" width="23%" alt="Teaser 5"></a>
+  <a href="assets/teaser6.gif"><img src="assets/teaser6.webp" width="23%" alt="Teaser 6"></a>
+  <a href="assets/teaser7.gif"><img src="assets/teaser7.webp" width="23%" alt="Teaser 7"></a>
+  <a href="assets/teaser8.gif"><img src="assets/teaser8.webp" width="23%" alt="Teaser 8"></a>
 </p>
 
 ---
@@ -44,61 +44,64 @@ The leaderboard is also hosted at: [physics-iq-verified.anates.ai](https://physi
 
 | # | Model | input type | Physics-IQ verified | date added (YYYY-MM-DD) |
 |---|---|---|---|---|
-| 1 | [Odyssey-3 Pro](https://odyssey.systems) + best-of-8 ([WMReward](https://arxiv.org/abs/2601.10553) + MBR consensus, rank-sum) <small>(custom prompts)</small> reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/90) | multiframe (v2v) | **66.10** <br> 🥇 v2v | 2026-10-08 |
-| 2 | [Cosmos3-Super](https://research.nvidia.com/labs/cosmos-lab/cosmos3/technical-report.pdf) + Prompt Upsampling + best-of-8 ([WMReward](https://arxiv.org/abs/2601.10553) + MBR consensus) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/87) | multiframe (v2v) | **65.47** <br> 🥈 v2v | 2026-10-12 |
-| 3 | [Odyssey-3](https://odyssey.systems) + best-of-8 ([WMReward](https://arxiv.org/abs/2601.10553) + MBR consensus, rank-sum) <small>(custom prompts)</small> reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/90) | multiframe (v2v) | **64.43** <br> 🥉 v2v | 2026-10-08 |
-| 4 | [FLUX 3 \[large\]](https://bfl.ai/models/flux-3-video) <small>(Claude Opus 5.5 prompts)</small> + [WMReward](https://arxiv.org/abs/2601.10553) + consensus (BoN) reported [here](https://github.com/felifri/flux3-physics-iq-prompts) | multiframe (v2v) | 64.35 <small>± 0.22</small> | 2026-10-06 |
-| 5 | [Odyssey-3 Pro](https://odyssey.systems) <small>(custom prompts)</small> reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/90) | multiframe (v2v) | 63.37 <small>± 0.63</small> | 2026-10-08 |
-| 6 | [Cosmos3-Nano](https://research.nvidia.com/labs/cosmos-lab/cosmos3/technical-report.pdf) + Prompt Upsampling + best-of-8 ([WMReward](https://arxiv.org/abs/2601.10553) + MBR consensus) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/87) | multiframe (v2v) | 61.83 | 2026-10-12 |
-| 7 | [Odyssey-3](https://odyssey.systems) <small>(custom prompts)</small> reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/90) | multiframe (v2v) | 61.56 <small>± 1.20</small> | 2026-10-08 |
-| 8 | [FLUX 3 \[large\]](https://bfl.ai/models/flux-3-video) <small>(Claude Opus 5.5 prompts)</small> reported [here](https://github.com/felifri/flux3-physics-iq-prompts) | multiframe (v2v) | 61.11 <small>± 0.55</small> | 2026-10-06 |
-| 9 | [Cosmos3-Super](https://research.nvidia.com/labs/cosmos-lab/cosmos3/technical-report.pdf) + Prompt Upsampling reported [here](https://huggingface.co/datasets/deepkyu/cosmos3-physicsiq-verified-v2v-prompt-upsampling) | multiframe (v2v) | 59.11 <small>± 1.50</small> | 2026-10-01 |
-| 10 | [Magi-1 24B](https://arxiv.org/abs/2505.13211) + [GeoPhys (BoN)](https://christianinterno.github.io/GeoPhys/) <small>(op)</small> reported [here](https://christianinterno.github.io/GeoPhys/) | multiframe (v2v) | 58.2 <small>± 1.8</small> | 2026-06-19 |
-| 11 | [George-1 (Cosmos 3 Super)](https://dogcatlabs.ai/models/george-1) <small>(bpp)</small> reported [here](https://dogcatlabs.ai/models/george-1) | multiframe (v2v) | 56.62 <small>± 1.08</small> | 2026-11-18 |
-| 12 | [Cosmos3-Nano](https://research.nvidia.com/labs/cosmos-lab/cosmos3/technical-report.pdf) + Prompt Upsampling reported [here](https://huggingface.co/datasets/deepkyu/cosmos3-physicsiq-verified-v2v-prompt-upsampling) | multiframe (v2v) | 55.51 <small>± 1.57</small> | 2026-10-01 |
-| 13 | [Cosmos3-Super](https://research.nvidia.com/labs/cosmos-lab/cosmos3/technical-report.pdf) + Prompt Upsampling + best-of-8 ([WMReward](https://arxiv.org/abs/2601.10553) + MBR consensus) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/87) | i2v | 55.10 <br> 🥇 i2v | 2026-10-12 |
-| 14 | [FLUX 3 \[large\]](https://bfl.ai/models/flux-3-video) <small>(Claude Opus 5.5 prompts)</small> + [WMReward](https://arxiv.org/abs/2601.10553) + consensus (BoN) reported [here](https://github.com/felifri/flux3-physics-iq-prompts) | i2v | 54.70 <small>± 0.41</small> <br> 🥈 i2v | 2026-10-06 |
-| 15 | [Odyssey-3 Pro](https://odyssey.systems) + best-of-8 ([WMReward](https://arxiv.org/abs/2601.10553) + MBR consensus, rank-sum) <small>(custom prompts)</small> reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/90) | i2v | 54.69 <br> 🥉 i2v | 2026-10-08 |
-| 16 | [Odyssey-3](https://odyssey.systems) + best-of-8 ([WMReward](https://arxiv.org/abs/2601.10553) + MBR consensus, rank-sum) <small>(custom prompts)</small> reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/90) | i2v | 52.83 | 2026-10-08 |
-| 17 | [PhysEvent](https://arxiv.org/abs/2612.30109) + Prompt Upsampling <small>(custom prompts)</small> reported [here](https://github.com/surekling666-max/PhysEvent) | i2v | 51.93 <small>± 0.94</small> | 2026-12-21 |
-| 18 | [Physical Registry + PRS (BoN=8, Cosmos 3 Nano 16B)](https://huggingface.co/datasets/GrainSack/WPM-PhysicsIQ/tree/main/prs/v2v) <small>(bpp)</small> reported [here](https://grainsack.github.io/physics-IQ-benchmark/documentation/anonymous_manuscript.pdf) | multiframe (v2v) | 51.86 | 2026-10-06 |
-| 19 | [Odyssey-3](https://odyssey.systems) <small>(bpp)</small> reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/90) | multiframe (v2v) | 51.76 <small>± 0.69</small> | 2026-10-08 |
-| 20 | [FLUX 3 \[large\]](https://bfl.ai/models/flux-3-video) <small>(Claude Opus 5.5 prompts)</small> reported [here](https://github.com/felifri/flux3-physics-iq-prompts) | i2v | 51.11 <small>± 0.44</small> | 2026-10-06 |
-| 21 | [Cosmos3-Super](https://research.nvidia.com/labs/cosmos-lab/cosmos3/technical-report.pdf) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/82) | multiframe (v2v) | 50.8 <small>± 2.2</small> | 2026-09-22 |
-| 22 | [Physical Registry (Cosmos 3 Nano 16B)](https://huggingface.co/datasets/GrainSack/WPM-PhysicsIQ/tree/main/plain/v2v) <small>(bpp)</small> reported [here](https://grainsack.github.io/physics-IQ-benchmark/documentation/anonymous_manuscript.pdf) | multiframe (v2v) | 50.17 <small>± 0.72</small> | 2026-10-06 |
-| 23 | [Odyssey-3 Pro](https://odyssey.systems) <small>(custom prompts)</small> reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/90) | i2v | 49.99 <small>± 0.42</small> | 2026-10-08 |
-| 24 | [Cosmos3-Nano](https://research.nvidia.com/labs/cosmos-lab/cosmos3/technical-report.pdf) + Prompt Upsampling + best-of-8 ([WMReward](https://arxiv.org/abs/2601.10553) + MBR consensus) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/87) | i2v | 49.54 | 2026-10-12 |
-| 25 | [Odyssey-3](https://odyssey.systems) <small>(custom prompts)</small> reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/90) | i2v | 48.83 <small>± 0.78</small> | 2026-10-08 |
-| 26 | [Cosmos3-Super](https://research.nvidia.com/labs/cosmos-lab/cosmos3/technical-report.pdf) + Prompt Upsampling reported [here](https://huggingface.co/datasets/deepkyu/cosmos3-physicsiq-verified-i2v-prompt-upsampling) | i2v | 48.62 <small>± 0.46</small> | 2026-10-01 |
-| 27 | [Magi-1 24B](https://arxiv.org/abs/2505.13211) <small>(op)</small> reported [here](https://christianinterno.github.io/GeoPhys/) | multiframe (v2v) | 48.4 <small>± 1.1</small> | 2026-06-19 |
-| 28 | [Physis-Lang (Cosmos3 Super)](https://github.com/Physis-Intelligence/Physis-Lang/blob/main/assets/Physis-Lang_arxiv.pdf) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/83) | i2v | 48.2 <small>± 1.4</small> | 2026-09-28 |
-| 29 | [Physical Registry + PRS (BoN=8, Cosmos 3 Nano 16B)](https://huggingface.co/datasets/GrainSack/WPM-PhysicsIQ/tree/main/prs/i2v) <small>(bpp)</small> reported [here](https://grainsack.github.io/physics-IQ-benchmark/documentation/anonymous_manuscript.pdf) | i2v | 46.66 | 2026-10-06 |
-| 30 | [Cosmos3-Nano](https://research.nvidia.com/labs/cosmos-lab/cosmos3/technical-report.pdf) + Prompt Upsampling reported [here](https://huggingface.co/datasets/deepkyu/cosmos3-physicsiq-verified-i2v-prompt-upsampling) | i2v | 45.84 <small>± 1.09</small> | 2026-10-01 |
-| 31 | [StrucPhysVideo-TI2V](https://arxiv.org/abs/2609.18430) reported [here](https://arxiv.org/abs/2609.18430) | i2v | 45.5 <small>± 0.4</small> | 2026-10-01 |
-| 32 | [Physical Registry (Cosmos 3 Nano 16B)](https://huggingface.co/datasets/GrainSack/WPM-PhysicsIQ/tree/main/plain/i2v) <small>(bpp)</small> reported [here](https://grainsack.github.io/physics-IQ-benchmark/documentation/anonymous_manuscript.pdf) | i2v | 44.00 <small>± 0.60</small> | 2026-10-06 |
-| 33 | [Physis-Lang (Cosmos3 Nano)](https://github.com/Physis-Intelligence/Physis-Lang/blob/main/assets/Physis-Lang_arxiv.pdf) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/83) | i2v | 43.3 <small>± 1.5</small> | 2026-09-28 |
-| 34 | [Cosmos3-Nano](https://research.nvidia.com/labs/cosmos-lab/cosmos3/technical-report.pdf) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/82) | multiframe (v2v) | 43.0 <small>± 2.0</small> | 2026-09-22 |
-| 35 | [Cosmos3-Super-Image2Video](https://huggingface.co/nvidia/Cosmos3-Super-Image2Video) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/issues/75) | i2v | 42.7 <small>± 0.8</small> | 2026-09-04 |
-| 36 | [Seedance 2.5](https://seed.bytedance.com/en/seedance2_5) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/85) | i2v | 42.43 <small>± 0.76</small> | 2026-09-27 |
-| 37 | [Odyssey-3](https://odyssey.systems) <small>(bpp)</small> reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/90) | i2v | 40.99 <small>± 0.84</small> | 2026-10-08 |
-| 38 | [MiniMax H3](https://huggingface.co/MiniMaxAI/MiniMax-H3) <small>(FL2VA)</small> reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/80) | i2v | 39.8 <small>± 0.4</small> | 2026-09-04 |
-| 39 | [Cosmos3-Nano](https://huggingface.co/nvidia/Cosmos3-Nano) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/issues/75) | i2v | 37.3 <small>± 0.9</small> | 2026-09-04 |
-| 40 | [MiniMax H3 Max](https://fal.ai/models/minimax/h3-max/image-to-video) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/80) | i2v | 36.2 <small>± 0.7</small> | 2026-09-04 |
-| 41 | [Gemini Omni 1.1 Flash](https://blog.google/innovation-and-ai/technology/developers-tools/build-with-gemini-omni-1-1-flash/) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/85) | i2v | 35.34 <small>± 0.44</small> | 2026-09-27 |
-| 42 | [Grok Imagine Video](https://x.ai/news/grok-imagine-api) reported [here](https://arxiv.org/abs/2606.18943) | i2v | 34.8 <small>± 0.6</small> | 2026-06-17 |
-| 43 | [Magi-1 24B](https://arxiv.org/abs/2505.13211) + [GeoPhys (BoN)](https://christianinterno.github.io/GeoPhys/) <small>(op)</small> reported [here](https://christianinterno.github.io/GeoPhys/) | i2v | 33.7 <small>± 1.4</small> | 2026-06-19 |
-| 44 | [Hunyuan Video 1.5](https://arxiv.org/abs/2511.18870) reported [here](https://arxiv.org/abs/2606.18943) | i2v | 33.4 <small>± 0.8</small> | 2026-06-17 |
-| 45 | [Gemini Omni Flash Preview](https://deepmind.google/models/gemini-omni/) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/85) | i2v | 33.36 <small>± 0.19</small> | 2026-09-27 |
-| 46 | [Cosmos3-Edge](https://huggingface.co/nvidia/Cosmos3-Edge) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/issues/76) | i2v | 32.7 <small>± 1.1</small> | 2026-08-31 |
-| 47 | [Wan 2.2 14B](https://github.com/Wan-Video/Wan2.2) reported [here](https://arxiv.org/abs/2606.18943) | i2v | 32.2 <small>± 0.6</small> | 2026-06-17 |
-| 48 | [Veo 3.1 Lite](https://deepmind.google/models/model-cards/veo-3-1-lite/) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/85) | i2v | 31.83 <small>± 0.32</small> | 2026-09-27 |
-| 49 | [CogVideoX-5B](https://huggingface.co/zai-org/CogVideoX-5b-I2V) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/80) | i2v | 31.8 <small>± 1.5</small> | 2026-09-04 |
-| 50 | [Kandinsky-WM 1.0](https://huggingface.co/kandinskylab/Kandinsky-WM-1.0-I2V-5s-PH) reported [here](https://huggingface.co/datasets/Messimm/Kandinsky-WM-1.0-Physics-IQ-Verified) | i2v | 30.8 <small>± 0.9</small> | 2026-08-04 |
-| 51 | [Magi-1 24B](https://arxiv.org/abs/2505.13211) <small>(op)</small> reported [here](https://christianinterno.github.io/GeoPhys/) | i2v | 30.2 <small>± 1.1</small> | 2026-06-19 |
-| 52 | [Veo 3.1 Fast](https://deepmind.google/models/veo/) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/85) | i2v | 29.96 <small>± 0.53</small> | 2026-09-27 |
-| 53 | [Wan 2.2 5B](https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/80) | i2v | 27.7 <small>± 0.9</small> | 2026-09-04 |
-| 54 | [Sora 2](https://openai.com/index/sora-2/) reported [here](https://arxiv.org/abs/2606.18943) | i2v | 26.5 <small>± 0.8</small> | 2026-06-17 |
-| 55 | [P-Video](https://www.pruna.ai/p-video) reported [here](https://arxiv.org/abs/2606.18943) | i2v | 25.3 <small>± 1.8</small> | 2026-06-17 |
+| 1 | [Gemini 4 Neon](https://deepmind.google/models/gemini/) in [Antigravity CLI](https://antigravity.google/docs/cli) + [Laplace](https://github.com/InviscidAI/laplace) <small>(agent simulates the physics and renders it; no video model)</small> reported [here](https://github.com/InviscidAI/laplace/blob/main/results/physics-iq-verified/REPORT.md) | misc (fully rendered physics simulation) | 69.30 <small>± 0.50</small> | 2026-12-23 |
+| 2 | [Odyssey-3 Pro](https://odyssey.systems) + best-of-8 ([WMReward](https://arxiv.org/abs/2601.10553) + MBR consensus, rank-sum) <small>(custom prompts)</small> reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/90) | multiframe (v2v) | **66.10** <br> 🥇 v2v | 2026-10-08 |
+| 3 | [Cosmos3-Super](https://research.nvidia.com/labs/cosmos-lab/cosmos3/technical-report.pdf) + Prompt Upsampling + best-of-8 ([WMReward](https://arxiv.org/abs/2601.10553) + MBR consensus) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/87) | multiframe (v2v) | **65.47** <br> 🥈 v2v | 2026-10-12 |
+| 4 | [Odyssey-3](https://odyssey.systems) + best-of-8 ([WMReward](https://arxiv.org/abs/2601.10553) + MBR consensus, rank-sum) <small>(custom prompts)</small> reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/90) | multiframe (v2v) | **64.43** <br> 🥉 v2v | 2026-10-08 |
+| 5 | [FLUX 3 \[large\]](https://bfl.ai/models/flux-3-video) <small>(Claude Opus 5.5 prompts)</small> + [WMReward](https://arxiv.org/abs/2601.10553) + consensus (BoN) reported [here](https://github.com/felifri/flux3-physics-iq-prompts) | multiframe (v2v) | 64.35 <small>± 0.22</small> | 2026-10-06 |
+| 6 | [Odyssey-3 Pro](https://odyssey.systems) <small>(custom prompts)</small> reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/90) | multiframe (v2v) | 63.37 <small>± 0.63</small> | 2026-10-08 |
+| 7 | [Cosmos3-Nano](https://research.nvidia.com/labs/cosmos-lab/cosmos3/technical-report.pdf) + Prompt Upsampling + best-of-8 ([WMReward](https://arxiv.org/abs/2601.10553) + MBR consensus) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/87) | multiframe (v2v) | 61.83 | 2026-10-12 |
+| 8 | [Odyssey-3](https://odyssey.systems) <small>(custom prompts)</small> reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/90) | multiframe (v2v) | 61.56 <small>± 1.20</small> | 2026-10-08 |
+| 9 | [FLUX 3 \[large\]](https://bfl.ai/models/flux-3-video) <small>(Claude Opus 5.5 prompts)</small> reported [here](https://github.com/felifri/flux3-physics-iq-prompts) | multiframe (v2v) | 61.11 <small>± 0.55</small> | 2026-10-06 |
+| 10 | [Cosmos3-Super](https://research.nvidia.com/labs/cosmos-lab/cosmos3/technical-report.pdf) + Prompt Upsampling reported [here](https://huggingface.co/datasets/deepkyu/cosmos3-physicsiq-verified-v2v-prompt-upsampling) | multiframe (v2v) | 59.11 <small>± 1.50</small> | 2026-10-01 |
+| 11 | [Magi-1 24B](https://arxiv.org/abs/2505.13211) + [GeoPhys (BoN)](https://christianinterno.github.io/GeoPhys/) <small>(op)</small> reported [here](https://christianinterno.github.io/GeoPhys/) | multiframe (v2v) | 58.2 <small>± 1.8</small> | 2026-06-19 |
+| 12 | [George-1 (Cosmos 3 Super)](https://dogcatlabs.ai/models/george-1) <small>(bpp)</small> reported [here](https://dogcatlabs.ai/models/george-1) | multiframe (v2v) | 56.62 <small>± 1.08</small> | 2026-11-18 |
+| 13 | [Cosmos3-Nano](https://research.nvidia.com/labs/cosmos-lab/cosmos3/technical-report.pdf) + Prompt Upsampling reported [here](https://huggingface.co/datasets/deepkyu/cosmos3-physicsiq-verified-v2v-prompt-upsampling) | multiframe (v2v) | 55.51 <small>± 1.57</small> | 2026-10-01 |
+| 14 | [Cosmos3-Super](https://research.nvidia.com/labs/cosmos-lab/cosmos3/technical-report.pdf) + Prompt Upsampling + best-of-8 ([WMReward](https://arxiv.org/abs/2601.10553) + MBR consensus) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/87) | i2v | 55.10 <br> 🥇 i2v | 2026-10-12 |
+| 15 | [FLUX 3 \[large\]](https://bfl.ai/models/flux-3-video) <small>(Claude Opus 5.5 prompts)</small> + [WMReward](https://arxiv.org/abs/2601.10553) + consensus (BoN) reported [here](https://github.com/felifri/flux3-physics-iq-prompts) | i2v | 54.70 <small>± 0.41</small> <br> 🥈 i2v | 2026-10-06 |
+| 16 | [Odyssey-3 Pro](https://odyssey.systems) + best-of-8 ([WMReward](https://arxiv.org/abs/2601.10553) + MBR consensus, rank-sum) <small>(custom prompts)</small> reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/90) | i2v | 54.69 <br> 🥉 i2v | 2026-10-08 |
+| 17 | [Odyssey-3](https://odyssey.systems) + best-of-8 ([WMReward](https://arxiv.org/abs/2601.10553) + MBR consensus, rank-sum) <small>(custom prompts)</small> reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/90) | i2v | 52.83 | 2026-10-08 |
+| 18 | [PhysEvent](https://arxiv.org/abs/2612.30109) + Prompt Upsampling <small>(custom prompts)</small> reported [here](https://github.com/surekling666-max/PhysEvent) | i2v | 51.93 <small>± 0.94</small> | 2026-12-23 |
+| 19 | [Physical Registry + PRS (BoN=8, Cosmos 3 Nano 16B)](https://huggingface.co/datasets/GrainSack/WPM-PhysicsIQ/tree/main/prs/v2v) <small>(bpp)</small> reported [here](https://grainsack.github.io/physics-IQ-benchmark/documentation/anonymous_manuscript.pdf) | multiframe (v2v) | 51.86 | 2026-10-06 |
+| 20 | [Odyssey-3](https://odyssey.systems) <small>(bpp)</small> reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/90) | multiframe (v2v) | 51.76 <small>± 0.69</small> | 2026-10-08 |
+| 21 | [FLUX 3 \[large\]](https://bfl.ai/models/flux-3-video) <small>(Claude Opus 5.5 prompts)</small> reported [here](https://github.com/felifri/flux3-physics-iq-prompts) | i2v | 51.11 <small>± 0.44</small> | 2026-10-06 |
+| 22 | [Cosmos3-Super](https://research.nvidia.com/labs/cosmos-lab/cosmos3/technical-report.pdf) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/82) | multiframe (v2v) | 50.8 <small>± 2.2</small> | 2026-09-22 |
+| 23 | [Physical Registry (Cosmos 3 Nano 16B)](https://huggingface.co/datasets/GrainSack/WPM-PhysicsIQ/tree/main/plain/v2v) <small>(bpp)</small> reported [here](https://grainsack.github.io/physics-IQ-benchmark/documentation/anonymous_manuscript.pdf) | multiframe (v2v) | 50.17 <small>± 0.72</small> | 2026-10-06 |
+| 24 | [Odyssey-3 Pro](https://odyssey.systems) <small>(custom prompts)</small> reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/90) | i2v | 49.99 <small>± 0.42</small> | 2026-10-08 |
+| 25 | [Cosmos3-Nano](https://research.nvidia.com/labs/cosmos-lab/cosmos3/technical-report.pdf) + Prompt Upsampling + best-of-8 ([WMReward](https://arxiv.org/abs/2601.10553) + MBR consensus) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/87) | i2v | 49.54 | 2026-10-12 |
+| 26 | [Odyssey-3](https://odyssey.systems) <small>(custom prompts)</small> reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/90) | i2v | 48.83 <small>± 0.78</small> | 2026-10-08 |
+| 27 | [Cosmos3-Super](https://research.nvidia.com/labs/cosmos-lab/cosmos3/technical-report.pdf) + Prompt Upsampling reported [here](https://huggingface.co/datasets/deepkyu/cosmos3-physicsiq-verified-i2v-prompt-upsampling) | i2v | 48.62 <small>± 0.46</small> | 2026-10-01 |
+| 28 | [Magi-1 24B](https://arxiv.org/abs/2505.13211) <small>(op)</small> reported [here](https://christianinterno.github.io/GeoPhys/) | multiframe (v2v) | 48.4 <small>± 1.1</small> | 2026-06-19 |
+| 29 | [Physis-Lang (Cosmos3 Super)](https://github.com/Physis-Intelligence/Physis-Lang/blob/main/assets/Physis-Lang_arxiv.pdf) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/83) | i2v | 48.2 <small>± 1.4</small> | 2026-09-28 |
+| 30 | [Physical Registry + PRS (BoN=8, Cosmos 3 Nano 16B)](https://huggingface.co/datasets/GrainSack/WPM-PhysicsIQ/tree/main/prs/i2v) <small>(bpp)</small> reported [here](https://grainsack.github.io/physics-IQ-benchmark/documentation/anonymous_manuscript.pdf) | i2v | 46.66 | 2026-10-06 |
+| 31 | [Cosmos3-Nano](https://research.nvidia.com/labs/cosmos-lab/cosmos3/technical-report.pdf) + Prompt Upsampling reported [here](https://huggingface.co/datasets/deepkyu/cosmos3-physicsiq-verified-i2v-prompt-upsampling) | i2v | 45.84 <small>± 1.09</small> | 2026-10-01 |
+| 32 | [StrucPhysVideo-TI2V](https://arxiv.org/abs/2609.18430) reported [here](https://arxiv.org/abs/2609.18430) | i2v | 45.5 <small>± 0.4</small> | 2026-10-01 |
+| 33 | [Program2Video](https://arxiv.org/abs/2612.13678) reported [here](https://arxiv.org/abs/2612.13678) | misc (programmatically rendered control video) | 44.2 <small>± 1.5</small> | 2026-12-23 |
+| 34 | [Physical Registry (Cosmos 3 Nano 16B)](https://huggingface.co/datasets/GrainSack/WPM-PhysicsIQ/tree/main/plain/i2v) <small>(bpp)</small> reported [here](https://grainsack.github.io/physics-IQ-benchmark/documentation/anonymous_manuscript.pdf) | i2v | 44.00 <small>± 0.60</small> | 2026-10-06 |
+| 35 | [Physis-Lang (Cosmos3 Nano)](https://github.com/Physis-Intelligence/Physis-Lang/blob/main/assets/Physis-Lang_arxiv.pdf) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/83) | i2v | 43.3 <small>± 1.5</small> | 2026-09-28 |
+| 36 | [Cosmos3-Nano](https://research.nvidia.com/labs/cosmos-lab/cosmos3/technical-report.pdf) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/82) | multiframe (v2v) | 43.0 <small>± 2.0</small> | 2026-09-22 |
+| 37 | [Cosmos3-Super-Image2Video](https://huggingface.co/nvidia/Cosmos3-Super-Image2Video) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/issues/75) | i2v | 42.7 <small>± 0.8</small> | 2026-09-04 |
+| 38 | [Seedance 2.5](https://seed.bytedance.com/en/seedance2_5) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/85) | i2v | 42.43 <small>± 0.76</small> | 2026-09-27 |
+| 39 | [Odyssey-3](https://odyssey.systems) <small>(bpp)</small> reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/90) | i2v | 40.99 <small>± 0.84</small> | 2026-10-08 |
+| 40 | [MiniMax H3](https://huggingface.co/MiniMaxAI/MiniMax-H3) <small>(FL2VA)</small> reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/80) | i2v | 39.8 <small>± 0.4</small> | 2026-09-04 |
+| 41 | [Cosmos3-Nano](https://huggingface.co/nvidia/Cosmos3-Nano) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/issues/75) | i2v | 37.3 <small>± 0.9</small> | 2026-09-04 |
+| 42 | [MiniMax H3 Max](https://fal.ai/models/minimax/h3-max/image-to-video) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/80) | i2v | 36.2 <small>± 0.7</small> | 2026-09-04 |
+| 43 | [Gemini Omni 1.1 Flash](https://blog.google/innovation-and-ai/technology/developers-tools/build-with-gemini-omni-1-1-flash/) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/85) | i2v | 35.34 <small>± 0.44</small> | 2026-09-27 |
+| 44 | [Grok Imagine Video](https://x.ai/news/grok-imagine-api) reported [here](https://arxiv.org/abs/2606.18943) | i2v | 34.8 <small>± 0.6</small> | 2026-06-17 |
+| 45 | [Wan 2.2 14B](https://github.com/Wan-Video/Wan2.2) + [LightX2V 4-step distill LoRAs](https://huggingface.co/lightx2v/Wan2.2-Distill-Loras) <small>(bpp)</small> reported [here](https://arxiv.org/abs/2612.09119) | i2v | 33.84 <small>± 0.51</small> | 2026-12-15 |
+| 46 | [Magi-1 24B](https://arxiv.org/abs/2505.13211) + [GeoPhys (BoN)](https://christianinterno.github.io/GeoPhys/) <small>(op)</small> reported [here](https://christianinterno.github.io/GeoPhys/) | i2v | 33.7 <small>± 1.4</small> | 2026-06-19 |
+| 47 | [Hunyuan Video 1.5](https://arxiv.org/abs/2511.18870) reported [here](https://arxiv.org/abs/2606.18943) | i2v | 33.4 <small>± 0.8</small> | 2026-06-17 |
+| 48 | [Gemini Omni Flash Preview](https://deepmind.google/models/gemini-omni/) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/85) | i2v | 33.36 <small>± 0.19</small> | 2026-09-27 |
+| 49 | [Cosmos3-Edge](https://huggingface.co/nvidia/Cosmos3-Edge) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/issues/76) | i2v | 32.7 <small>± 1.1</small> | 2026-08-31 |
+| 50 | [Wan 2.2 14B](https://github.com/Wan-Video/Wan2.2) reported [here](https://arxiv.org/abs/2606.18943) | i2v | 32.2 <small>± 0.6</small> | 2026-06-17 |
+| 51 | [Veo 3.1 Lite](https://deepmind.google/models/model-cards/veo-3-1-lite/) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/85) | i2v | 31.83 <small>± 0.32</small> | 2026-09-27 |
+| 52 | [CogVideoX-5B](https://huggingface.co/zai-org/CogVideoX-5b-I2V) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/80) | i2v | 31.8 <small>± 1.5</small> | 2026-09-04 |
+| 53 | [Kandinsky-WM 1.0](https://huggingface.co/kandinskylab/Kandinsky-WM-1.0-I2V-5s-PH) reported [here](https://huggingface.co/datasets/Messimm/Kandinsky-WM-1.0-Physics-IQ-Verified) | i2v | 30.8 <small>± 0.9</small> | 2026-08-04 |
+| 54 | [Magi-1 24B](https://arxiv.org/abs/2505.13211) <small>(op)</small> reported [here](https://christianinterno.github.io/GeoPhys/) | i2v | 30.2 <small>± 1.1</small> | 2026-06-19 |
+| 55 | [Veo 3.1 Fast](https://deepmind.google/models/veo/) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/85) | i2v | 29.96 <small>± 0.53</small> | 2026-09-27 |
+| 56 | [Wan 2.2 5B](https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/80) | i2v | 27.7 <small>± 0.9</small> | 2026-09-04 |
+| 57 | [Sora 2](https://openai.com/index/sora-2/) reported [here](https://arxiv.org/abs/2606.18943) | i2v | 26.5 <small>± 0.8</small> | 2026-06-17 |
+| 58 | [P-Video](https://www.pruna.ai/p-video) reported [here](https://arxiv.org/abs/2606.18943) | i2v | 25.3 <small>± 1.8</small> | 2026-06-17 |
 
 For details on the Physics-IQ Verified metrics, see the [arXiv report](https://arxiv.org/abs/2606.18943).
 
@@ -451,6 +454,8 @@ uv run physiq/run_physics_iq.py \
 - `--descriptions_file`: path to the descriptions CSV used for the benchmark.
 - `--benchmark_base_folder`: parent folder containing `physics-IQ-benchmark-verified`.
 
+If evaluation is interrupted, rerun the same command with the same output directory. The evaluator reuses verified videos and masks, recomputes an unfinished run’s metrics, and regenerates its reports. Keep the hidden `.verified` directories alongside the cached files.
+
 The evaluator writes one result CSV and one metrics JSON per input folder, using the input folder name as the file stem:
 
 ```plaintext
@@ -513,7 +518,11 @@ Each submission consists of three parts:
 **1. Submission card.** Copy `submission_verified/submission.yaml` and fill in the applicable fields — `public_info:`
 (model/run metadata plus upsampling/generation cost fields; the GPU and time fields — `upsample_gpu`/`upsample_ngpu`/`upsample_time` and `generation_gpu`/`generation_ngpu`/`generation_time` — are only required if you ran upsampling/generation yourself rather than via API), `reported_scores:` (your self-reported benchmark scores), and the `terms:`/`warranties:` blocks (see [Physics-IQ Verifed Submission Terms](https://docs.google.com/document/d/1uTDIuPDtMrELTg9YqNdQwxw5q82pDJnr9xAGurNHZ2M)). The upload is rejected if any required field is empty or terms/warranties aren't accepted. See `submission_verified/example/submission.yaml` for a filled-in reference.
 
-Set `agent_use` to `true` if an agent iteratively refined part of the generation process, such as the prompt or starting frame. Set `image_upsampling` to `true` if you edited or enhanced the starting frame beyond the model’s required input preparation. If an agent iteratively edited the starting frame, set both flags. For each enabled flag, fill in the corresponding `_method` field. The `_source` link is optional.
+Set `agent_use` to `true` if an agent iteratively refined part of the generation process, such as the prompt or starting frame.
+
+Set `pre_rendering` to `true` if you create or edit visual or spatial information at inference time to guide video generation. Examples include predicted object trajectories, edited starting images, generated keyframes, and rendered motion sequences. Required resizing, text-only prompt rewriting, and training-only simulations do not count. If an agent iteratively refines this guidance, set both flags.
+
+For each enabled flag, fill in the corresponding `_method` field. The `_source` link is optional.
 
 **2. Descriptions file.** Provide the `descriptions.csv` actually used to generate your videos (columns: `scenario`, `description`, `generated_video_name`) — every video in your run directories must appear in `generated_video_name`, or the upload is rejected. See `submission_verified/example/descriptions.csv`.
 
