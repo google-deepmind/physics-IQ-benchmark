@@ -251,6 +251,34 @@ class TestCardValidation:
     def test_valid_card_passes(self):
         assert _validate_card(_valid_card()) == []
 
+    @pytest.mark.parametrize("agent_use", [False, True])
+    @pytest.mark.parametrize("image_upsampling", [False, True])
+    def test_optional_techniques(self, agent_use, image_upsampling):
+        card = _valid_card()
+        card["public_info"].update(
+            agent_use=agent_use,
+            agent_use_method="Agent revised prompts after viewing prior videos" if agent_use else None,
+            image_upsampling=image_upsampling,
+            image_upsampling_method="Applied super-resolution" if image_upsampling else None,
+        )
+        assert _validate_card(card) == []
+
+    @pytest.mark.parametrize("flag", ["agent_use", "image_upsampling"])
+    @pytest.mark.parametrize("value", ["false", 1, None])
+    def test_technique_flag_requires_boolean(self, flag, value):
+        card = _valid_card()
+        card["public_info"][flag] = value
+        assert any(f"public_info.{flag} " in error for error in _validate_card(card))
+
+    @pytest.mark.parametrize("flag", ["agent_use", "image_upsampling"])
+    @pytest.mark.parametrize("details", [{}, {"method": None}, {"method": "  "}, {"method": 1}])
+    def test_enabled_technique_requires_method(self, flag, details):
+        card = _valid_card()
+        card["public_info"][flag] = True
+        if "method" in details:
+            card["public_info"][f"{flag}_method"] = details["method"]
+        assert any(f"public_info.{flag}_method" in error for error in _validate_card(card))
+
     def test_missing_required_metadata_field(self):
         card = _valid_card()
         del card["public_info"]["organization"]
@@ -493,3 +521,109 @@ class TestDescriptionsValidation:
         assert len(errors) == 6  # 3 missing × 2 runs
         assert any("run_01" in e for e in errors)
         assert any("run_02" in e for e in errors)
+
+
+@pytest.fixture(scope="module")
+def first_scenario_prompts():
+    from physiq.dataset import get_benchmark
+    from physiq.templater import REGISTRY
+
+    frame = get_benchmark().to_dataframe()
+    first = frame.iloc[0]
+    prompts = {"OP": first["description"]}
+    for name, cls in REGISTRY.items():
+        prompts[f"BPP ({name})"] = cls(frame).generate_prompt(first["scenario"])
+    return prompts
+
+
+def _check_submitted_prompts(tmp_path, prompts, *, unused=(), enabled=True):
+    run_dir = tmp_path / "run_01"
+    run_dir.mkdir()
+    for name, _ in prompts:
+        (run_dir / name).touch()
+    path = tmp_path / "descriptions.csv"
+    with path.open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(["scenario", "description", "generated_video_name"])
+        for name, prompt in [*unused, *reversed(prompts)]:
+            writer.writerow(["scenario", prompt, name])
+    return _validate_descriptions(path, [run_dir], prompt_upsampling=enabled)
+
+
+@pytest.mark.parametrize("variant", ["OP", "BPP (base)", "BPP (sora2)", "BPP (pvideo)"])
+def test_one_baseline_prompt_blocks_submission(tmp_path, first_scenario_prompts, variant):
+    prompt = first_scenario_prompts[variant].upper().replace(" ", "!  ")
+    errors = _check_submitted_prompts(tmp_path, [
+        ("0001_custom.mp4", prompt),
+        ("0002_custom.mp4", "Follow the moving objects from release until contact with the cushions."),
+    ])
+    assert len(errors) == 1
+    assert "0001_custom.mp4" in errors[0]
+    assert f"100.0% word-sequence similarity to {variant}" in errors[0]
+
+
+@pytest.mark.parametrize("edits, rejected", [(4, True), (5, False)])
+def test_similarity_cutoff_is_inclusive(tmp_path, first_scenario_prompts, edits, rejected):
+    # The first OP has 40 words. Replacing four leaves 36/40 matching words.
+    words = first_scenario_prompts["OP"].split()
+    assert len(words) == 40
+    words[:edits] = ["replacement"] * edits
+    errors = _check_submitted_prompts(tmp_path, [("0001_custom.mp4", " ".join(words))])
+    if rejected:
+        assert len(errors) == 1
+        assert "90.0% word-sequence similarity to OP" in errors[0]
+    else:
+        assert errors == []
+
+
+def test_unused_baseline_rows_are_ignored(tmp_path, first_scenario_prompts):
+    errors = _check_submitted_prompts(
+        tmp_path, [("0001_used.mp4", "Follow the shadows cast by both falling objects until impact.")],
+        unused=[("0001_unused.mp4", first_scenario_prompts["OP"])],
+    )
+    assert errors == []
+
+
+def test_original_prompts_allowed_without_upsampling(tmp_path, first_scenario_prompts):
+    assert _check_submitted_prompts(
+        tmp_path, [("0001_custom.mp4", first_scenario_prompts["OP"])], enabled=False
+    ) == []
+
+
+@pytest.mark.parametrize("name,prompt,reason", [
+    ("0001_custom.mp4", "", "missing prompt text"),
+    ("9999_custom.mp4", "Some text", "cannot resolve"),
+])
+def test_uncheckable_upsampled_prompt(tmp_path, name, prompt, reason):
+    errors = _check_submitted_prompts(tmp_path, [(name, prompt)])
+    assert len(errors) == 1
+    assert name in errors[0] and reason in errors[0]
+
+
+@pytest.mark.parametrize("total,count,rejected", [(20, 1, False), (198, 9, False), (198, 10, True)])
+def test_near_match_allowance(tmp_path, capsys, total, count, rejected):
+    from physiq.dataset import get_benchmark
+
+    frame = get_benchmark().to_dataframe().iloc[:total]
+    prompts = [
+        (row.generated_video_name, row.description + " Slowly." if row.id <= count else "A rewritten prompt.")
+        for row in frame.itertuples()
+    ]
+    # A second file for the same benchmark ID still counts as one scenario.
+    prompts.append(("0001_repeat.mp4", prompts[0][1]))
+    errors = _check_submitted_prompts(tmp_path, prompts)
+    warning = capsys.readouterr().err
+    summary = f"{count} of {total} submitted scenarios"
+    if rejected:
+        assert len(errors) == 1 and summary in errors[0]
+    else:
+        assert errors == []
+        assert "WARNING:" in warning and summary in warning
+        assert prompts[0][0] in warning
+
+
+def test_exact_match_blocks_even_within_allowance(tmp_path, first_scenario_prompts):
+    prompts = [(f"{i:04d}_custom.mp4", "A rewritten prompt.") for i in range(1, 21)]
+    prompts[0] = ("0001_custom.mp4", first_scenario_prompts["OP"])
+    errors = _check_submitted_prompts(tmp_path, prompts)
+    assert len(errors) == 1 and "Exact baseline match" in errors[0]

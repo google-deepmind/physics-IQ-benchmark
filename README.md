@@ -22,14 +22,14 @@ Physics-IQ Verified website: [physics-iq-verified.anates.ai](https://physics-iq-
 - **High resolution and frame rate**: Videos are recorded at 3840 × 2160 resolution and 30 frames per second.
 
 <p align="center">
-  <img src="assets/teaser1.gif" width="23%" alt="Teaser 1">
-  <img src="assets/teaser2.gif" width="23%" alt="Teaser 2">
-  <img src="assets/teaser3.gif" width="23%" alt="Teaser 3">
-  <img src="assets/teaser4.gif" width="23%" alt="Teaser 4">
-  <img src="assets/teaser5.gif" width="23%" alt="Teaser 5">
-  <img src="assets/teaser6.gif" width="23%" alt="Teaser 6">
-  <img src="assets/teaser7.gif" width="23%" alt="Teaser 7">
-  <img src="assets/teaser8.gif" width="23%" alt="Teaser 8">
+  <a href="assets/teaser1.gif"><img src="assets/teaser1.webp" width="23%" alt="Teaser 1"></a>
+  <a href="assets/teaser2.gif"><img src="assets/teaser2.webp" width="23%" alt="Teaser 2"></a>
+  <a href="assets/teaser3.gif"><img src="assets/teaser3.webp" width="23%" alt="Teaser 3"></a>
+  <a href="assets/teaser4.gif"><img src="assets/teaser4.webp" width="23%" alt="Teaser 4"></a>
+  <a href="assets/teaser5.gif"><img src="assets/teaser5.webp" width="23%" alt="Teaser 5"></a>
+  <a href="assets/teaser6.gif"><img src="assets/teaser6.webp" width="23%" alt="Teaser 6"></a>
+  <a href="assets/teaser7.gif"><img src="assets/teaser7.webp" width="23%" alt="Teaser 7"></a>
+  <a href="assets/teaser8.gif"><img src="assets/teaser8.webp" width="23%" alt="Teaser 8"></a>
 </p>
 
 ---
@@ -38,9 +38,9 @@ The best possible score on Physics-IQ is 100.0%, this score would be achieved by
 ### Physics-IQ Verified Leaderboard
 If you test your model on Physics-IQ Verified and would like your score/paper/model to be featured here in this table, feel free to open a pull request that adds a row to the table and we'll be happy to include it!
 
-The leaderboard is also hosted at: [physics-iq-verified.anates.ai](https://physics-iq-verified.anates.ai)
+To upload your generated videos privately, request access through the [Physics-IQ Verified submission portal](https://submit-phys-iq-ver.anates.ai/). See [Submit Your Results](#h-submit-your-results) for the upload workflow.
 
-Note: the test data must under no circumstances be used to improve a submission score - not for BoN selection, and not by a prompt rewriter. E.g., we've seen frontier models independently download the test data when asked to optimize prompts. If using a frontier LLM prompt rewriter, disable internet access and make sure it doesn't have or gain access to the test data.
+The leaderboard is also hosted at: [physics-iq-verified.anates.ai](https://physics-iq-verified.anates.ai)
 
 | # | Model | input type | Physics-IQ verified | date added (YYYY-MM-DD) |
 |---|---|---|---|---|
@@ -74,40 +74,45 @@ Note: the test data must under no circumstances be used to improve a submission 
 | 28 | [Physical Registry + PRS (BoN=8, Cosmos 3 Nano 16B)](https://huggingface.co/datasets/GrainSack/WPM-PhysicsIQ/tree/main/prs/i2v) <small>(bpp)</small> reported [here](https://grainsack.github.io/physics-IQ-benchmark/documentation/anonymous_manuscript.pdf) | i2v | 46.66 | 2026-10-06 |
 | 29 | [Cosmos3-Nano](https://research.nvidia.com/labs/cosmos-lab/cosmos3/technical-report.pdf) + Prompt Upsampling reported [here](https://huggingface.co/datasets/deepkyu/cosmos3-physicsiq-verified-i2v-prompt-upsampling) | i2v | 45.84 <small>± 1.09</small> | 2026-10-01 |
 | 30 | [StrucPhysVideo-TI2V](https://arxiv.org/abs/2609.18430) reported [here](https://arxiv.org/abs/2609.18430) | i2v | 45.5 <small>± 0.4</small> | 2026-10-01 |
-| 31 | [Physical Registry (Cosmos 3 Nano 16B)](https://huggingface.co/datasets/GrainSack/WPM-PhysicsIQ/tree/main/plain/i2v) <small>(bpp)</small> reported [here](https://grainsack.github.io/physics-IQ-benchmark/documentation/anonymous_manuscript.pdf) | i2v | 44.00 <small>± 0.60</small> | 2026-10-06 |
-| 32 | [Physis-Lang (Cosmos3 Nano)](https://github.com/Physis-Intelligence/Physis-Lang/blob/main/assets/Physis-Lang_arxiv.pdf) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/83) | i2v | 43.3 <small>± 1.5</small> | 2026-09-28 |
-| 33 | [Cosmos3-Nano](https://research.nvidia.com/labs/cosmos-lab/cosmos3/technical-report.pdf) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/82) | multiframe (v2v) | 43.0 <small>± 2.0</small> | 2026-09-22 |
-| 34 | [Cosmos3-Super-Image2Video](https://huggingface.co/nvidia/Cosmos3-Super-Image2Video) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/issues/75) | i2v | 42.7 <small>± 0.8</small> | 2026-09-04 |
-| 35 | [Seedance 2.5](https://seed.bytedance.com/en/seedance2_5) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/85) | i2v | 42.43 <small>± 0.76</small> | 2026-09-27 |
-| 36 | [Odyssey-3](https://odyssey.systems) <small>(bpp)</small> reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/90) | i2v | 40.99 <small>± 0.84</small> | 2026-10-08 |
-| 37 | [MiniMax H3](https://huggingface.co/MiniMaxAI/MiniMax-H3) <small>(FL2VA)</small> reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/80) | i2v | 39.8 <small>± 0.4</small> | 2026-09-04 |
-| 38 | [Cosmos3-Nano](https://huggingface.co/nvidia/Cosmos3-Nano) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/issues/75) | i2v | 37.3 <small>± 0.9</small> | 2026-09-04 |
-| 39 | [MiniMax H3 Max](https://fal.ai/models/minimax/h3-max/image-to-video) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/80) | i2v | 36.2 <small>± 0.7</small> | 2026-09-04 |
-| 40 | [Gemini Omni 1.1 Flash](https://blog.google/innovation-and-ai/technology/developers-tools/build-with-gemini-omni-1-1-flash/) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/85) | i2v | 35.34 <small>± 0.44</small> | 2026-09-27 |
-| 41 | [Grok Imagine Video](https://x.ai/news/grok-imagine-api) reported [here](https://arxiv.org/abs/2606.18943) | i2v | 34.8 <small>± 0.6</small> | 2026-06-17 |
-| 42 | [Wan 2.2 14B](https://github.com/Wan-Video/Wan2.2) + [LightX2V 4-step distill LoRAs](https://huggingface.co/lightx2v/Wan2.2-Distill-Loras) <small>(bpp)</small> reported [here](https://arxiv.org/abs/2612.09119) | i2v | 33.84 <small>± 0.51</small> | 2026-12-15 |
-| 43 | [Magi-1 24B](https://arxiv.org/abs/2505.13211) + [GeoPhys (BoN)](https://christianinterno.github.io/GeoPhys/) <small>(op)</small> reported [here](https://christianinterno.github.io/GeoPhys/) | i2v | 33.7 <small>± 1.4</small> | 2026-06-19 |
-| 44 | [Hunyuan Video 1.5](https://arxiv.org/abs/2511.18870) reported [here](https://arxiv.org/abs/2606.18943) | i2v | 33.4 <small>± 0.8</small> | 2026-06-17 |
-| 45 | [Gemini Omni Flash Preview](https://deepmind.google/models/gemini-omni/) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/85) | i2v | 33.36 <small>± 0.19</small> | 2026-09-27 |
-| 46 | [Cosmos3-Edge](https://huggingface.co/nvidia/Cosmos3-Edge) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/issues/76) | i2v | 32.7 <small>± 1.1</small> | 2026-08-31 |
-| 47 | [Wan 2.2 14B](https://github.com/Wan-Video/Wan2.2) reported [here](https://arxiv.org/abs/2606.18943) | i2v | 32.2 <small>± 0.6</small> | 2026-06-17 |
-| 48 | [Veo 3.1 Lite](https://deepmind.google/models/model-cards/veo-3-1-lite/) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/85) | i2v | 31.83 <small>± 0.32</small> | 2026-09-27 |
-| 49 | [CogVideoX-5B](https://huggingface.co/zai-org/CogVideoX-5b-I2V) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/80) | i2v | 31.8 <small>± 1.5</small> | 2026-09-04 |
-| 50 | [Kandinsky-WM 1.0](https://huggingface.co/kandinskylab/Kandinsky-WM-1.0-I2V-5s-PH) reported [here](https://huggingface.co/datasets/Messimm/Kandinsky-WM-1.0-Physics-IQ-Verified) | i2v | 30.8 <small>± 0.9</small> | 2026-08-04 |
-| 51 | [Magi-1 24B](https://arxiv.org/abs/2505.13211) <small>(op)</small> reported [here](https://christianinterno.github.io/GeoPhys/) | i2v | 30.2 <small>± 1.1</small> | 2026-06-19 |
-| 52 | [Veo 3.1 Fast](https://deepmind.google/models/veo/) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/85) | i2v | 29.96 <small>± 0.53</small> | 2026-09-27 |
-| 53 | [Wan 2.2 5B](https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/80) | i2v | 27.7 <small>± 0.9</small> | 2026-09-04 |
-| 54 | [Sora 2](https://openai.com/index/sora-2/) reported [here](https://arxiv.org/abs/2606.18943) | i2v | 26.5 <small>± 0.8</small> | 2026-06-17 |
-| 55 | [P-Video](https://www.pruna.ai/p-video) reported [here](https://arxiv.org/abs/2606.18943) | i2v | 25.3 <small>± 1.8</small> | 2026-06-17 |
+| 31 | [Program2Video](https://arxiv.org/abs/2612.13678) reported [here](https://arxiv.org/abs/2612.13678) | misc (programmatically rendered control video) | 44.2 <small>± 1.5</small> | 2026-12-23 |
+| 32 | [Physical Registry (Cosmos 3 Nano 16B)](https://huggingface.co/datasets/GrainSack/WPM-PhysicsIQ/tree/main/plain/i2v) <small>(bpp)</small> reported [here](https://grainsack.github.io/physics-IQ-benchmark/documentation/anonymous_manuscript.pdf) | i2v | 44.00 <small>± 0.60</small> | 2026-10-06 |
+| 33 | [Physis-Lang (Cosmos3 Nano)](https://github.com/Physis-Intelligence/Physis-Lang/blob/main/assets/Physis-Lang_arxiv.pdf) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/83) | i2v | 43.3 <small>± 1.5</small> | 2026-09-28 |
+| 34 | [Cosmos3-Nano](https://research.nvidia.com/labs/cosmos-lab/cosmos3/technical-report.pdf) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/82) | multiframe (v2v) | 43.0 <small>± 2.0</small> | 2026-09-22 |
+| 35 | [Cosmos3-Super-Image2Video](https://huggingface.co/nvidia/Cosmos3-Super-Image2Video) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/issues/75) | i2v | 42.7 <small>± 0.8</small> | 2026-09-04 |
+| 36 | [Seedance 2.5](https://seed.bytedance.com/en/seedance2_5) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/85) | i2v | 42.43 <small>± 0.76</small> | 2026-09-27 |
+| 37 | [Odyssey-3](https://odyssey.systems) <small>(bpp)</small> reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/90) | i2v | 40.99 <small>± 0.84</small> | 2026-10-08 |
+| 38 | [MiniMax H3](https://huggingface.co/MiniMaxAI/MiniMax-H3) <small>(FL2VA)</small> reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/80) | i2v | 39.8 <small>± 0.4</small> | 2026-09-04 |
+| 39 | [Cosmos3-Nano](https://huggingface.co/nvidia/Cosmos3-Nano) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/issues/75) | i2v | 37.3 <small>± 0.9</small> | 2026-09-04 |
+| 40 | [MiniMax H3 Max](https://fal.ai/models/minimax/h3-max/image-to-video) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/80) | i2v | 36.2 <small>± 0.7</small> | 2026-09-04 |
+| 41 | [Gemini Omni 1.1 Flash](https://blog.google/innovation-and-ai/technology/developers-tools/build-with-gemini-omni-1-1-flash/) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/85) | i2v | 35.34 <small>± 0.44</small> | 2026-09-27 |
+| 42 | [Grok Imagine Video](https://x.ai/news/grok-imagine-api) reported [here](https://arxiv.org/abs/2606.18943) | i2v | 34.8 <small>± 0.6</small> | 2026-06-17 |
+| 43 | [Wan 2.2 14B](https://github.com/Wan-Video/Wan2.2) + [LightX2V 4-step distill LoRAs](https://huggingface.co/lightx2v/Wan2.2-Distill-Loras) <small>(bpp)</small> reported [here](https://arxiv.org/abs/2612.09119) | i2v | 33.84 <small>± 0.51</small> | 2026-12-15 |
+| 44 | [Magi-1 24B](https://arxiv.org/abs/2505.13211) + [GeoPhys (BoN)](https://christianinterno.github.io/GeoPhys/) <small>(op)</small> reported [here](https://christianinterno.github.io/GeoPhys/) | i2v | 33.7 <small>± 1.4</small> | 2026-06-19 |
+| 45 | [Hunyuan Video 1.5](https://arxiv.org/abs/2511.18870) reported [here](https://arxiv.org/abs/2606.18943) | i2v | 33.4 <small>± 0.8</small> | 2026-06-17 |
+| 46 | [Gemini Omni Flash Preview](https://deepmind.google/models/gemini-omni/) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/85) | i2v | 33.36 <small>± 0.19</small> | 2026-09-27 |
+| 47 | [Cosmos3-Edge](https://huggingface.co/nvidia/Cosmos3-Edge) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/issues/76) | i2v | 32.7 <small>± 1.1</small> | 2026-08-31 |
+| 48 | [Wan 2.2 14B](https://github.com/Wan-Video/Wan2.2) reported [here](https://arxiv.org/abs/2606.18943) | i2v | 32.2 <small>± 0.6</small> | 2026-06-17 |
+| 49 | [Veo 3.1 Lite](https://deepmind.google/models/model-cards/veo-3-1-lite/) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/85) | i2v | 31.83 <small>± 0.32</small> | 2026-09-27 |
+| 50 | [CogVideoX-5B](https://huggingface.co/zai-org/CogVideoX-5b-I2V) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/80) | i2v | 31.8 <small>± 1.5</small> | 2026-09-04 |
+| 51 | [Kandinsky-WM 1.0](https://huggingface.co/kandinskylab/Kandinsky-WM-1.0-I2V-5s-PH) reported [here](https://huggingface.co/datasets/Messimm/Kandinsky-WM-1.0-Physics-IQ-Verified) | i2v | 30.8 <small>± 0.9</small> | 2026-08-04 |
+| 52 | [Magi-1 24B](https://arxiv.org/abs/2505.13211) <small>(op)</small> reported [here](https://christianinterno.github.io/GeoPhys/) | i2v | 30.2 <small>± 1.1</small> | 2026-06-19 |
+| 53 | [Veo 3.1 Fast](https://deepmind.google/models/veo/) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/85) | i2v | 29.96 <small>± 0.53</small> | 2026-09-27 |
+| 54 | [Wan 2.2 5B](https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B) reported [here](https://github.com/google-deepmind/physics-IQ-benchmark/pull/80) | i2v | 27.7 <small>± 0.9</small> | 2026-09-04 |
+| 55 | [Sora 2](https://openai.com/index/sora-2/) reported [here](https://arxiv.org/abs/2606.18943) | i2v | 26.5 <small>± 0.8</small> | 2026-06-17 |
+| 56 | [P-Video](https://www.pruna.ai/p-video) reported [here](https://arxiv.org/abs/2606.18943) | i2v | 25.3 <small>± 1.8</small> | 2026-06-17 |
 
 For details on the Physics-IQ Verified metrics, see the [arXiv report](https://arxiv.org/abs/2606.18943).
 
 Unless specified by `op` for original prompt in the entry, all reported scores use best-practice-prompts (`bpp`) based on a custom templater for each specific model.
-> Rules: 
->1. One run is sufficient to be included on the verified leaderboard. In general, we recommend to use 4 runs reporting mean and standard deviation. To claim SOTA (on i2v and/or v2v), reporting standard deviation across 4 runs is required.
->2. Leaderboard entries need to link a tech report / reproducible github repo or some other form of documentation that enables others to read and understand the methodological details of your approach.
->3. Since Physics-IQ Original and Verified share scenarios, you must not use signal from one to improve scores on the other.
 
+#### Verified leaderboard rules
+
+1. **Identify the submitter.** We do not accept anonymous submissions.
+2. **Document your method.** Link a technical report, a reproducible GitHub repository, or other documentation that explains how you obtained the reported score.
+3. **Keep test data out of score optimization.** Never use test data to improve a submission score, including for best-of-N selection or prompt rewriting. Physics-IQ Original and Verified share scenarios, so you must also avoid using any signal from one to improve scores on the other. We have seen frontier models independently download test data when asked to optimize prompts. If you use a frontier LLM to rewrite prompts, disable its internet access and ensure it cannot access the test data locally or acquire it elsewhere.
+4. **Avoid benchmark overfitting.** Techniques designed specifically to improve Physics-IQ scores, such as copying frames to boost the score, are prohibited.
+5. **Report independent runs.** To qualify for one of the top three places in i2v or one of the top three in v2v, report the mean and standard deviation across four independent runs. For other places, one run is sufficient and four are recommended.
+6. **Check the current rules.** Because video generation models evolve rapidly, the Physics-IQ Verified team may revise the leaderboard selection criteria and rules at any time at its discretion, and may reject submissions.
 
 ### Physics-IQ Original Leaderboard
 
@@ -364,7 +369,7 @@ First choose the input mode used by your model.
 
 **D2. Name each model-run folder.**
 
-Save generated videos in one directory per model run. For leaderboard-style reporting, generate four independent runs for each model and prompt setting. The aggregate leaderboard score in Step G is computed as the mean ± standard deviation across these four runs. Use the folder name to encode both the prompt setting and the run number:
+Save generated videos in one directory per model run. For four-run reporting, generate four independent runs for each model and prompt setting. The aggregate leaderboard score in Step G is computed as the mean ± standard deviation across these four runs. Use the folder name to encode both the prompt setting and the run number:
 
 ```plaintext
 <model_name>-<prompt_setting>-run_<run_number>
@@ -447,6 +452,8 @@ uv run physiq/run_physics_iq.py \
 - `--descriptions_file`: path to the descriptions CSV used for the benchmark.
 - `--benchmark_base_folder`: parent folder containing `physics-IQ-benchmark-verified`.
 
+If evaluation is interrupted, rerun the same command with the same output directory. The evaluator reuses verified videos and masks, recomputes an unfinished run’s metrics, and regenerates its reports. Keep the hidden `.verified` directories alongside the cached files.
+
 The evaluator writes one result CSV and one metrics JSON per input folder, using the input folder name as the file stem:
 
 ```plaintext
@@ -470,7 +477,7 @@ The verified score printed by the evaluator is stored as `final_score_view` in e
 ### G. Aggregate Leaderboard Scores
 
 Step F reports per-run original and verified score variants. 
-To report a Physics-IQ Verified leaderboard score, use the verified score from each run and compute the mean and standard deviation across the standard four runs.
+For a four-run Physics-IQ Verified submission, compute the mean and standard deviation of the four verified scores.
 Report this as `score ± std` in the leaderboard table.
 
 To do this, use `aggregate_runs_from_csvs.py` can be used as follows:
@@ -483,26 +490,37 @@ uv run physiq/aggregate_runs_from_csvs.py \
   --score-type verified
 ```
 
-We also accept single run results, but we do recommend using 4 runs.
+Single-run results are eligible for places outside the top three in each category. We recommend four runs for all entries.
 
 ### H. Submit Your Results
 
 Once you have your generated videos, scores, and metadata ready, you can submit them to the Physics-IQ Verified benchmark for hosting and leaderboard consideration.
 
-You can upload them to Huggingface or another website publicly or upload them privately solely to keep the benchmark consistent.
+We prefer submissions that make all requested files publicly available on Hugging Face, including generated videos, the (upsampled) prompt CSV, the completed submission card, and any other required files. Include the Hugging Face dataset link in your leaderboard pull request.
 
-Please get in touch for both via GitHub Issues and/or Pull Requests.
+If you can’t share your submission files publicly, request private upload access through the [Physics-IQ Verified submission portal](https://submit-phys-iq-ver.anates.ai/).
 
+#### Request private upload access
 
+1. Open the portal and click the sphere. If your email address is already approved, use **Sign in**.
+2. New submitters should select **Request upload access**, enter their email address and a brief reason for the request, and confirm their address using the link in the verification email.
+3. After the benchmark team approves your request, sign in with the approved email address. Enter your organization, models and run counts, then select **Generate Upload Access**.
+4. Use the submission ID and temporary credentials from the portal email to upload your files with the command below.
+
+Private upload access requires approval so each submission can be uploaded to its own isolated destination.
 
 #### Preparing your submission
 
 Each submission consists of three parts:
 
-**1. Submission card.** Copy `submission_verified/submission.yaml` and fill in every field — `public_info:`
+**1. Submission card.** Copy `submission_verified/submission.yaml` and fill in the applicable fields — `public_info:`
 (model/run metadata plus upsampling/generation cost fields; the GPU and time fields — `upsample_gpu`/`upsample_ngpu`/`upsample_time` and `generation_gpu`/`generation_ngpu`/`generation_time` — are only required if you ran upsampling/generation yourself rather than via API), `reported_scores:` (your self-reported benchmark scores), and the `terms:`/`warranties:` blocks (see [Physics-IQ Verifed Submission Terms](https://docs.google.com/document/d/1uTDIuPDtMrELTg9YqNdQwxw5q82pDJnr9xAGurNHZ2M)). The upload is rejected if any required field is empty or terms/warranties aren't accepted. See `submission_verified/example/submission.yaml` for a filled-in reference.
 
+Set `agent_use` to `true` if an agent iteratively refined part of the generation process, such as the prompt or starting frame. Set `image_upsampling` to `true` if you edited or enhanced the starting frame beyond the model’s required input preparation. If an agent iteratively edited the starting frame, set both flags. For each enabled flag, fill in the corresponding `_method` field. The `_source` link is optional.
+
 **2. Descriptions file.** Provide the `descriptions.csv` actually used to generate your videos (columns: `scenario`, `description`, `generated_video_name`) — every video in your run directories must appear in `generated_video_name`, or the upload is rejected. See `submission_verified/example/descriptions.csv`.
+
+If you use prompt upsampling, put the **exact final prompt you supplied to the video generation model** in the `description` column for each submitted video. Preserve the wording, including any instructions added during rewriting. The uploader compares each prompt with the original and registered best-practice prompts for the same benchmark ID, ignoring case, punctuation, and whitespace. An exact match after normalization blocks submission. A word-sequence similarity of 90% to below 100% counts as a near-match. The uploader warns when up to 5% of submitted benchmark IDs have near-matches and rejects submissions above that limit. For 198 scenarios, 9 near-matches are allowed and 10 trigger rejection.
 
 **3. Run directories.** Each run directory must contain exactly **198 MP4s**, one per scenario: exactly 198 files, each exactly 5 seconds (±0.001s), zero-padded 4-digit prefixes (`0001_*.mp4` … `0198_*.mp4`), and a single consistent FPS matching the card's `fps` field.
 
@@ -526,9 +544,9 @@ uv run physiq/submit_verified.py \
 ```
 
 
-### What you receive from us
+#### What the portal sends you
 
-For each model you are submitting, we will send you a block like this:
+For each model configuration, the portal emails one submission ID and one set of AWS credentials for all its run folders. The credentials are valid for **36 hours** from issuance.
 
 
 
@@ -542,11 +560,7 @@ export AWS_SESSION_TOKEN=...
 Expires: 2026-06-30T18:00:00+00:00
 ```
 
-Each block is a **separate, isolated token** scoped exclusively to that one run's S3 prefix. It expires automatically. No user can use tokens to read or overwrite another run's data.
-
-run_id consists is built following `<org>__<descriptive-id>__<YYYY-MM-DD>` using only lowercase, digits, hyphens, and dots.
-Please provide organization and a descriptive-id directly to us when you get in touch with us.
-We will generate a run_id for you.
+Each credential set is scoped to its own submission's S3 prefix. Use the ID issued by the portal in `--run`. It follows the format `<org>__<descriptive-id>__<YYYY-MM-DD>`.
 
 #### Uploading directly to S3
 
@@ -563,7 +577,7 @@ uv sync --extra submission
 
 > **Disclaimer**: Physics-IQ Verified is an independent third-party benchmark that is not endorsed or verified by Google DeepMind. Google DeepMind disclaims all responsibility, warranties (express or implied), and liability arising from the access, performance, accuracy, compliance, or use of Physics-IQ Verified. Google DeepMind does not assume any legal responsibility for the code, datasets, evaluation criteria, or results produced by this benchmark.
 
-Paste the credentials we sent to you using exports and then run the upload script **in the same shell**. For example, as given below:
+Export the credentials from the portal email and run the upload script **in the same shell**:
 
 ```bash
 export AWS_ACCESS_KEY_ID=...

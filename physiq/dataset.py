@@ -25,6 +25,11 @@ DESCRIPTIONS_PATH = (
     Path(__file__).resolve().parent.parent / "descriptions" / "data.yaml"
 )
 
+# The checkout keeps descriptions/data.yaml at the repository root. The wheel bundles
+# it inside physiq so prompt-upsampling validation can load the same reference data.
+if not DESCRIPTIONS_PATH.is_file():
+    DESCRIPTIONS_PATH = Path(__file__).resolve().parent / "descriptions" / "data.yaml"
+
 
 @dataclass
 class Scene(BaseModel):
