@@ -646,7 +646,7 @@ def evaluate_runs(
             gt_folder=benchmark_data_path,
         )
 
-        input_folder_name = os.path.basename(input_folder.rstrip("/"))
+        input_folder_name = Path(input_folder).name
         csv_file_path = os.path.join(csv_files_folder, f"{input_folder_name}.csv")
         frames = round(fps * 5)
         signature = input_signature(

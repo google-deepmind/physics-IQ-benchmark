@@ -2,6 +2,7 @@
 
 import csv
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -296,3 +297,18 @@ def test_reused_results_directory_and_damaged_ground_truth(tmp_path, monkeypatch
     with pytest.raises(ValueError, match=source.name):
         evaluator.main()
     assert source.read_bytes() == b"truncated"
+
+
+@pytest.mark.parametrize("suffix", [os.sep, os.sep + "."])
+def test_folder_suffix_keeps_run_names(tmp_path, monkeypatch, suffix):
+    args, _, results = inputs(tmp_path / "evaluation", True)
+    monkeypatch.setattr(evaluator, "validate_generations", lambda input_folder: None)
+    position = args.index("--input_folders") + 1
+    runs = [Path(args[position]), Path(args[position]).with_name("run_02")]
+    for offset, run in enumerate(runs):
+        for i in range(1, 4):
+            clip(run / f"{i:04d}_sample.mp4", 30, i + 10 * offset)
+    args[position : position + 1] = [f"{run}{suffix}" for run in runs]
+    monkeypatch.setattr(sys, "argv", args)
+    evaluator.main()
+    assert {p.name for p in results.glob("*.csv")} == {"run_01.csv", "run_02.csv"}
