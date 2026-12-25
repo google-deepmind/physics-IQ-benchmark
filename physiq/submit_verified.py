@@ -223,6 +223,20 @@ def _ffprobe_video_info(path: Path) -> dict:
     }
 
 
+def _validate_run_names(run_dirs: list[Path]) -> list[str]:
+    """Return one error per folder name shared by several run directories."""
+    by_name: dict[str, list[Path]] = {}
+    for run_dir in run_dirs:
+        by_name.setdefault(run_dir.name, []).append(run_dir)
+    return [
+        f"Run directories must have distinct names, but {len(paths)} are named "
+        f"'{name}' and would overwrite each other in runs/{name}/: "
+        + ", ".join(str(p) for p in paths)
+        for name, paths in by_name.items()
+        if len(paths) > 1
+    ]
+
+
 def _validate_run_dir(run_dir: Path, card_fps: float, card_resolution: str) -> list[str]:
     errors = []
 
@@ -450,7 +464,7 @@ def main() -> None:
         nargs="+",
         required=True,
         metavar="DIR",
-        help="One or more run directories",
+        help="One or more run directories, each with a different folder name",
     )
     parser.add_argument(
         "--dest",
@@ -490,6 +504,7 @@ def main() -> None:
     for rd in run_dirs:
         if not rd.is_dir():
             errors.append(f"Run directory not found: {rd}")
+    errors.extend(_validate_run_names(run_dirs))
     if errors:
         sys.exit("ERROR:\n" + "\n".join(f"  {e}" for e in errors))
 
