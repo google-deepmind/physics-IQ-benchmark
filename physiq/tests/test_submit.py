@@ -25,6 +25,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+import yaml
 
 from physiq.submit_verified import (
     CURRENT_TERMS_VERSION,
@@ -35,6 +36,7 @@ from physiq.submit_verified import (
     _validate_card,
     _validate_descriptions,
     _validate_run_dir,
+    main,
 )
 
 CARD_FPS = 24.0
@@ -635,3 +637,53 @@ def test_exact_match_blocks_even_within_allowance(tmp_path, first_scenario_promp
     prompts[0] = ("0001_custom.mp4", first_scenario_prompts["OP"])
     errors = _check_submitted_prompts(tmp_path, prompts)
     assert len(errors) == 1 and "Exact baseline match" in errors[0]
+
+
+# ── packaging tests ──────────────────────────────────────────────────────────
+
+def _submit_args(tmp_path: Path, runs: list[str]) -> list[str]:
+    """Create one small file per run directory and return the command line."""
+    for run in dict.fromkeys(runs):
+        run_dir = tmp_path / run
+        run_dir.mkdir(parents=True)
+        (run_dir / "0001_video.mp4").write_text(run)
+    card = tmp_path / "submission.yaml"
+    card.write_text(yaml.safe_dump(_valid_card()))
+    descriptions = _make_descriptions_csv(tmp_path, tmp_path / runs[0])
+    return [
+        "submit_verified.py",
+        "--run", "testco__test-model__2026-07-02",
+        "--card", str(card),
+        "--descriptions", str(descriptions),
+        "--runs", *(str(tmp_path / run) for run in runs),
+        "--skip-validation",
+    ]
+
+
+@pytest.mark.parametrize("runs", [
+    ["seed0/videos", "seed1/videos"],
+    ["run_01", "run_01"],
+])
+@pytest.mark.parametrize("mode", ["package", "upload", "validate-only"])
+def test_runs_with_the_same_folder_name_are_rejected(tmp_path, monkeypatch, runs, mode):
+    dest = tmp_path / "package"
+    extra = {"package": ["--dest", str(dest)], "upload": [], "validate-only": ["--validate-only"]}
+    monkeypatch.setattr(
+        "physiq.submit_verified._require_boto3", lambda: pytest.fail("upload started")
+    )
+    monkeypatch.setattr("sys.argv", _submit_args(tmp_path, runs) + extra[mode])
+    with pytest.raises(SystemExit) as exc:
+        main()
+    message = str(exc.value)
+    assert "distinct names" in message
+    assert all(str(tmp_path / run) in message for run in runs)
+    assert not dest.exists()
+
+
+def test_runs_with_distinct_folder_names_are_all_packaged(tmp_path, monkeypatch):
+    runs = ["seed0/run_01", "seed1/run_02"]
+    dest = tmp_path / "package"
+    monkeypatch.setattr("sys.argv", _submit_args(tmp_path, runs) + ["--dest", str(dest)])
+    main()
+    packaged = {p.parent.name: p.read_text() for p in dest.glob("runs/*/*.mp4")}
+    assert packaged == {"run_01": "seed0/run_01", "run_02": "seed1/run_02"}
