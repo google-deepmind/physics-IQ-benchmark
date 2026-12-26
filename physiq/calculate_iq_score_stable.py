@@ -24,6 +24,7 @@ and exposes the score computations needed for both point-estimate evaluation and
 bootstrap resampling.
 """
 
+from copy import copy
 from functools import cached_property
 
 import joblib
@@ -88,7 +89,7 @@ class IQTable:
             raise ValueError(
                 "IQTable requires at least one scenario row; the DataFrame is empty."
             )
-        self.df = df.copy()  # own our data so callers can't mutate it under us
+        self.df = self._copy_metrics(df)
         self.metadata = metadata or {}
 
         # add mean values for each view self.df with names like "{col}_mean_{view}"
@@ -308,9 +309,18 @@ class IQTable:
         stacked = np.concatenate(arrays, axis=1)  # (n_scenarios, n_frames * n_views)
         return pd.Series(stacked.mean(axis=1), index=self.df.index)
 
+    @classmethod
+    def _copy_metrics(cls, df: pd.DataFrame) -> pd.DataFrame:
+        """Keep the per-frame lists independent of the source DataFrame."""
+        out = df.copy()
+        # Pandas copies the column storage but keeps references to Python lists.
+        for col in cls.get_list_columns():
+            out[col] = df[col].map(copy)
+        return out
+
     def get_full_df(self):
         """Return a copy of the internal DataFrame with metadata columns appended."""
-        out = self.df.copy()
+        out = self._copy_metrics(self.df)
         for m, k in self.metadata.items():
             out[m] = k
         return out
