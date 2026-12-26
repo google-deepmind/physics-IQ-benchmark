@@ -41,6 +41,12 @@ SCORE_HEADERS = {
 }
 
 
+def _same_file(left: Path, right: Path) -> bool:
+    if left.resolve() == right.resolve():
+        return True
+    return left.exists() and right.exists() and left.samefile(right)
+
+
 def main() -> pd.DataFrame:
     parser = argparse.ArgumentParser()
     parser.add_argument("csv_files", nargs="+", type=Path, metavar="CSV")
@@ -70,6 +76,14 @@ def main() -> pd.DataFrame:
 
     if len(args.csv_files) > 4:
         parser.error("At most 4 CSV files are supported.")
+
+    # Check both reports before either writer can truncate another file.
+    outputs = [p for p in (args.save_csv, args.save_latex) if p is not None]
+    for output in outputs:
+        if any(_same_file(output, source) for source in args.csv_files):
+            parser.error(f"Output would overwrite an input CSV: {output}")
+    if len(outputs) == 2 and _same_file(*outputs):
+        parser.error("--save-csv and --save-latex must use different files.")
 
     for path in args.csv_files:
         if not valid_report_input(path):
