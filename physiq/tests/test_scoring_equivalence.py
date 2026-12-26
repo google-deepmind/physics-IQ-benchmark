@@ -243,8 +243,30 @@ def test_get_output_dict_scores_are_finite_floats(default_csv):
 
 
 # ---------------------------------------------------------------------------
-# 9. Empty DataFrame raises ValueError at construction
+# 9. DataFrame ownership and empty input
 # ---------------------------------------------------------------------------
+
+
+def test_input_frame_lists_are_independent(default_csv):
+    source = IQTable.from_csv(str(default_csv)).df
+    table = IQTable(source)
+    col = IQTable.get_list_columns()[0]
+    original = source[col].iloc[0][0]
+
+    source[col].iloc[0][0] += 1
+
+    assert table.df[col].iloc[0][0] == original
+    assert np.isfinite(table.compute_final_score_orig())
+
+
+def test_exported_frame_lists_are_independent(default_csv):
+    table = IQTable.from_csv(str(default_csv))
+    exported = table.get_full_df()
+    for col in IQTable.get_list_columns():
+        original = table.df[col].iloc[0][0]
+        exported[col].iloc[0][0] += 1
+        assert table.df[col].iloc[0][0] == original
+    assert np.isfinite(table.compute_final_score_stable())
 
 
 def test_empty_dataframe_raises_value_error():
