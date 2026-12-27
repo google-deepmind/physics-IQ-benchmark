@@ -10,6 +10,7 @@ Usage
 import argparse
 from pathlib import Path
 from pprint import pprint
+from tempfile import NamedTemporaryFile
 
 import pandas as pd
 
@@ -42,9 +43,22 @@ SCORE_HEADERS = {
 
 
 def _same_file(left: Path, right: Path) -> bool:
-    if left.resolve() == right.resolve():
+    left, right = left.resolve(), right.resolve()
+    if str(left) == str(right):
         return True
-    return left.exists() and right.exists() and left.samefile(right)
+    if left.exists():
+        return right.exists() and left.samefile(right)
+    if right.exists():
+        return False
+    if str(left).casefold() != str(right).casefold():
+        return False
+
+    # Path comparisons on macOS are case-sensitive even on a case-insensitive
+    # volume. Probe only ambiguous new names, before creating either report.
+    parent = next(folder for folder in left.parents if folder.is_dir())
+    with NamedTemporaryFile(dir=parent, prefix=".physiq-") as probe:
+        name = Path(probe.name)
+        return name.with_name(name.name.upper()).exists()
 
 
 def main() -> pd.DataFrame:
