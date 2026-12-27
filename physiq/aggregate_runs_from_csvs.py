@@ -10,6 +10,7 @@ Usage
 import argparse
 from pathlib import Path
 from pprint import pprint
+from tempfile import NamedTemporaryFile
 
 import pandas as pd
 
@@ -41,6 +42,25 @@ SCORE_HEADERS = {
 }
 
 
+def _same_file(left: Path, right: Path) -> bool:
+    left, right = left.resolve(), right.resolve()
+    if str(left) == str(right):
+        return True
+    if left.exists():
+        return right.exists() and left.samefile(right)
+    if right.exists():
+        return False
+    if str(left).casefold() != str(right).casefold():
+        return False
+
+    # Path comparisons on macOS are case-sensitive even on a case-insensitive
+    # volume. Probe only ambiguous new names, before creating either report.
+    parent = next(folder for folder in left.parents if folder.is_dir())
+    with NamedTemporaryFile(dir=parent, prefix=".physiq-") as probe:
+        name = Path(probe.name)
+        return name.with_name(name.name.upper()).exists()
+
+
 def main() -> pd.DataFrame:
     parser = argparse.ArgumentParser()
     parser.add_argument("csv_files", nargs="+", type=Path, metavar="CSV")
@@ -70,6 +90,14 @@ def main() -> pd.DataFrame:
 
     if len(args.csv_files) > 4:
         parser.error("At most 4 CSV files are supported.")
+
+    # Check both reports before either writer can truncate another file.
+    outputs = [p for p in (args.save_csv, args.save_latex) if p is not None]
+    for output in outputs:
+        if any(_same_file(output, source) for source in args.csv_files):
+            parser.error(f"Output would overwrite an input CSV: {output}")
+    if len(outputs) == 2 and _same_file(*outputs):
+        parser.error("--save-csv and --save-latex must use different files.")
 
     for path in args.csv_files:
         if not valid_report_input(path):
