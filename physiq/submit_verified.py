@@ -224,15 +224,18 @@ def _ffprobe_video_info(path: Path) -> dict:
 
 
 def _validate_run_names(run_dirs: list[Path]) -> list[str]:
-    """Return one error per folder name shared by several run directories."""
+    """Return one error per folder name shared by several run directories.
+
+    Case is ignored: Run_01 and run_01 are one folder on most Mac and Windows disks.
+    """
     by_name: dict[str, list[Path]] = {}
     for run_dir in run_dirs:
-        by_name.setdefault(run_dir.name, []).append(run_dir)
+        by_name.setdefault(run_dir.name.casefold(), []).append(run_dir)
     return [
-        f"Run directories must have distinct names, but {len(paths)} are named "
-        f"'{name}' and would overwrite each other in runs/{name}/: "
-        + ", ".join(str(p) for p in paths)
-        for name, paths in by_name.items()
+        f"Run directories must have distinct names (ignoring case), but {len(paths)} "
+        f"are named '{paths[0].name}' and would overwrite each other in "
+        f"runs/{paths[0].name}/: " + ", ".join(str(p) for p in paths)
+        for paths in by_name.values()
         if len(paths) > 1
     ]
 

@@ -663,6 +663,7 @@ def _submit_args(tmp_path: Path, runs: list[str]) -> list[str]:
 @pytest.mark.parametrize("runs", [
     ["seed0/videos", "seed1/videos"],
     ["run_01", "run_01"],
+    ["seed0/Run_01", "seed1/run_01"],
 ])
 @pytest.mark.parametrize("mode", ["package", "upload", "validate-only"])
 def test_runs_with_the_same_folder_name_are_rejected(tmp_path, monkeypatch, runs, mode):
