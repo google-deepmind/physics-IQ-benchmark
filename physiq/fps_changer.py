@@ -24,7 +24,7 @@ from physiq.utils import video_properties, video_writer
 
 def change_video_fps(input_folder: str, output_folder: str, fps_new: float) -> None:
     """
-    Changes the FPS of videos in a folder, processes only the first 5 seconds,
+    Changes the FPS of videos in a folder, keeps their full length,
     and saves them in the output folder.
 
     Args:
@@ -39,15 +39,17 @@ def change_video_fps(input_folder: str, output_folder: str, fps_new: float) -> N
     for source in files:
         fps_original, _, _, _ = video_properties(source)
         name = source.name.replace(f"{int(fps_original)}FPS", f"{int(fps_new)}FPS")
-        convert_video(source, Path(output_folder) / name, fps_new)
+        convert_video(source, Path(output_folder) / name, fps_new, float("inf"))
 
 
-def convert_video(source: str | Path, destination: str | Path, fps_new: float) -> None:
-    """Linearly resample up to five seconds of source video at the target FPS."""
+def convert_video(
+    source: str | Path, destination: str | Path, fps_new: float, max_seconds: float = 5
+) -> None:
+    """Linearly resample up to max_seconds of source video at the target FPS."""
     fps_original, count, width, height = video_properties(source)
     if fps_original <= 0 or count <= 0:
         raise ValueError(f"Invalid source video: {source}")
-    duration = min(5, count / fps_original)
+    duration = min(max_seconds, count / fps_original)
     source_count = int(duration * fps_original)
     target_count = int(duration * fps_new)
     if source_count < 1 or target_count < 1:
