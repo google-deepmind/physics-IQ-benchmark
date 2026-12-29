@@ -252,25 +252,33 @@ class TestCardValidation:
         assert _validate_card(_valid_card()) == []
 
     @pytest.mark.parametrize("agent_use", [False, True])
-    @pytest.mark.parametrize("image_upsampling", [False, True])
-    def test_optional_techniques(self, agent_use, image_upsampling):
+    @pytest.mark.parametrize("pre_rendering", [False, True])
+    def test_optional_techniques(self, agent_use, pre_rendering):
         card = _valid_card()
         card["public_info"].update(
             agent_use=agent_use,
             agent_use_method="Agent revised prompts after viewing prior videos" if agent_use else None,
-            image_upsampling=image_upsampling,
-            image_upsampling_method="Applied super-resolution" if image_upsampling else None,
+            pre_rendering=pre_rendering,
+            pre_rendering_method="Used simulated trajectories to guide generation" if pre_rendering else None,
         )
         assert _validate_card(card) == []
 
-    @pytest.mark.parametrize("flag", ["agent_use", "image_upsampling"])
+    def test_legacy_image_upsampling_card_passes(self):
+        card = _valid_card()
+        card["public_info"].update(
+            image_upsampling=True,
+            image_upsampling_method="Enhanced the starting frame",
+        )
+        assert _validate_card(card) == []
+
+    @pytest.mark.parametrize("flag", ["agent_use", "pre_rendering", "image_upsampling"])
     @pytest.mark.parametrize("value", ["false", 1, None])
     def test_technique_flag_requires_boolean(self, flag, value):
         card = _valid_card()
         card["public_info"][flag] = value
         assert any(f"public_info.{flag} " in error for error in _validate_card(card))
 
-    @pytest.mark.parametrize("flag", ["agent_use", "image_upsampling"])
+    @pytest.mark.parametrize("flag", ["agent_use", "pre_rendering", "image_upsampling"])
     @pytest.mark.parametrize("details", [{}, {"method": None}, {"method": "  "}, {"method": 1}])
     def test_enabled_technique_requires_method(self, flag, details):
         card = _valid_card()

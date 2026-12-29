@@ -132,7 +132,8 @@ def _validate_card(card_data: dict) -> list[str]:
     for k in missing:
         errors.append(f"required field 'public_info.{k}' is empty")
 
-    for flag in ("agent_use", "image_upsampling"):
+    # Older cards disclose starting-image edits under image_upsampling.
+    for flag in ("agent_use", "pre_rendering", "image_upsampling"):
         if flag not in public_info:
             continue
         enabled = public_info[flag]
