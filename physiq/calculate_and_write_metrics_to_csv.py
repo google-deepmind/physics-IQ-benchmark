@@ -136,8 +136,18 @@ def mse_per_frame(video1: np.ndarray, video2: np.ndarray) -> list[float]:
     """Calculate MSE per frame for two (n_frames, h, w, c) video arrays."""
     if video1.shape != video2.shape:
         raise ValueError("Videos must have the same shape.")
-    diff = video1.astype(np.float32) - video2.astype(np.float32)
-    return (diff**2).mean(axis=(1, 2, 3)).tolist()
+    if len(video1) == 0:
+        return []
+
+    # Keep one frame of scratch space per worker. Select the float32 ufunc
+    # loop so both operands round before subtraction, as with astype.
+    diff = np.empty_like(video1[0], dtype=np.float32)
+    scores = []
+    for left, right in zip(video1, video2):
+        np.subtract(left, right, dtype=np.float32, out=diff)
+        np.square(diff, out=diff)
+        scores.append(float(diff.mean()))
+    return scores
 
 
 def spatiotemporal_iou_per_frame(mask1: np.ndarray, mask2: np.ndarray) -> list[float]:
