@@ -22,6 +22,7 @@ are needed per test — no additional ffmpeg calls.
 
 import csv
 import subprocess
+from codecs import BOM_UTF8
 from pathlib import Path
 
 import pytest
@@ -473,6 +474,21 @@ def _make_descriptions_csv(
         writer.writeheader()
         writer.writerows(rows)
     return path
+
+
+def test_descriptions_csv_reports_utf8_bom(tmp_path):
+    run_dir = tmp_path / "run_01"
+    run_dir.mkdir()
+    (run_dir / "0001_video.mp4").touch()
+    descriptions = _make_descriptions_csv(tmp_path, run_dir)
+    assert _validate_descriptions(descriptions, [run_dir]) == []
+
+    descriptions.write_bytes(BOM_UTF8 + descriptions.read_bytes())
+
+    errors = _validate_descriptions(descriptions, [run_dir])
+    assert len(errors) == 1
+    assert "UTF-8 byte order mark (BOM)" in errors[0]
+    assert "original descriptions.csv" in errors[0]
 
 
 @pytest.mark.ffmpeg
