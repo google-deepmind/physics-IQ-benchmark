@@ -71,11 +71,18 @@ def main() -> pd.DataFrame:
     if len(args.csv_files) > 4:
         parser.error("At most 4 CSV files are supported.")
 
-    for path in args.csv_files:
+    for i, path in enumerate(args.csv_files):
         if not valid_report_input(path):
             parser.error(
                 f"Incomplete evaluation result: {path}. Rerun its evaluation before aggregation."
             )
+        # Distinct runs can have identical scores. Compare files, not contents.
+        for previous in args.csv_files[:i]:
+            if path.samefile(previous):
+                parser.error(
+                    f"Cannot count the same input CSV as two runs: {previous} and {path}"
+                )
+
     scores_df = pd.DataFrame(
         [IQTable.from_csv(p, metadata={}).get_output_dict() for p in args.csv_files]
     )
