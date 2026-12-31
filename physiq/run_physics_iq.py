@@ -242,6 +242,25 @@ def validate_video_files(
     return expected_files
 
 
+def validate_distinct_views(folder: str | Path, expected_files: set[str]) -> None:
+    """Check for identical testing videos across perspectives of one take."""
+    seen = {}
+    duplicates = []
+    for name in sorted(expected_files):
+        # Use the filenames already checked against the descriptions CSV.
+        _, _, _, view, take, scene = name.split("_", 5)
+        key = (scene, take, file_digest(Path(folder) / name))
+        previous_view, previous_name = seen.setdefault(key, (view, name))
+        if view != previous_view:
+            duplicates.append(f"{previous_name} and {name}")
+
+    if duplicates:
+        raise ValueError(
+            f"Duplicate camera views in {folder} (byte-identical testing videos):\n"
+            + "\n".join(duplicates)
+        )
+
+
 def get_video_fps(input_folder: str) -> float:
     """
     Gets the FPS of videos in the input folder and ensures they are
@@ -550,6 +569,11 @@ def main() -> None:
         "Be cerafule here, one process can easily take up 9GB.",
     )
     parser.add_argument(
+        "--check_duplicate_views",
+        action="store_true",
+        help="Stop before scoring if different views of a scene and take have identical testing videos.",
+    )
+    parser.add_argument(
         "--lazy_integrity",
         action="store_true",
         help=(
@@ -621,6 +645,9 @@ def evaluate_runs(
             int(fps),
             include_take_2=True,
         )
+        if args.check_duplicate_views:
+            validate_distinct_views(real_video_folder, expected_real_files)
+
         binary_mask_real_folder = ensure_binary_mask_structure(
             input_folder=real_video_folder,
             target_fps=fps,

@@ -75,6 +75,41 @@ def inputs(root: Path, original: bool) -> tuple[list[str], Path, Path]:
     return args, data, root / "output" / benchmark / "results"
 
 
+def test_duplicate_view_check_is_scoped_to_one_scene_and_take(tmp_path):
+    names = {
+        "0001_testing-videos_30FPS_perspective-left_take-1_scene.mp4",
+        "0002_testing-videos_30FPS_perspective-right_take-1_scene.mp4",
+        "0003_testing-videos_30FPS_perspective-right_take-2_scene.mp4",
+        "0004_testing-videos_30FPS_perspective-center_take-1_other.mp4",
+    }
+    for name in names:
+        # Equal file sizes alone do not establish a match.
+        (tmp_path / name).write_bytes(b"clip" if name.startswith("0002") else b"same")
+    evaluator.validate_distinct_views(tmp_path, names)
+
+
+@pytest.mark.parametrize("original", [False, True])
+def test_duplicate_view_check_precedes_mask_generation(tmp_path, monkeypatch, original):
+    args, data, results = inputs(tmp_path / "evaluation", original)
+    run = Path(args[args.index("--input_folders") + 1])
+    for i in range(1, 4):
+        clip(run / f"{i:04d}_sample.mp4", 30, i)
+
+    sources = data / "split-videos/testing/30FPS"
+    center = next(sources.glob("*center_take-2*"))
+    right = next(sources.glob("*right_take-2*"))
+    right.write_bytes(center.read_bytes())
+
+    monkeypatch.setattr(sys, "argv", [*args, "--check_duplicate_views"])
+    with pytest.raises(ValueError, match="Duplicate camera views") as error:
+        evaluator.main()
+    assert center.name in str(error.value)
+    assert right.name in str(error.value)
+    assert not (data / "video-masks").exists()
+    assert not list(results.glob("*.csv"))
+    assert right.read_bytes() == center.read_bytes()
+
+
 def published_media(data: Path) -> dict[Path, int]:
     return {
         p: p.stat().st_mtime_ns

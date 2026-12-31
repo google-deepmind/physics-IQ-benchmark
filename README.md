@@ -454,6 +454,8 @@ uv run physiq/run_physics_iq.py \
 - `--descriptions_file`: path to the descriptions CSV used for the benchmark.
 - `--benchmark_base_folder`: parent folder containing `physics-IQ-benchmark-verified`.
 
+**Optional data check.** Add `--check_duplicate_views` to check the ground-truth testing videos at the evaluation frame rate. If two camera views of the same scene and take have identical file contents, evaluation stops before generating masks and lists the filenames to inspect. This works for both Verified and Original. The check ignores generated clips, masks and matches across takes. It cannot detect re-encoded copies or tell which camera is correct.
+
 If evaluation is interrupted, rerun the same command with the same output directory. The evaluator reuses verified videos and masks, recomputes an unfinished run’s metrics, and regenerates its reports. Keep the hidden `.verified` directories alongside the cached files.
 
 The evaluator writes one result CSV and one metrics JSON per input folder, using the input folder name as the file stem:
